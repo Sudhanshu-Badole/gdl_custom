@@ -1,0 +1,110 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "category_name",
+  "category_type",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "category_name",
+   "fieldtype": "Data",
+   "label": "Category Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "category_type",
+   "fieldtype": "Select",
+   "label": "Category Type",
+   "options": "CAPEX\nInventory",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Budget",
+ "name": "Budget Category",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Budget Approver",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Budget Preparer",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Budget Reviewer",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Budget Approver",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Procurement Officer",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Finance Officer",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Finance Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Department Head",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:category_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1
+}

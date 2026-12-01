@@ -1,0 +1,324 @@
+{
+ "app": "gdl_custom_app",
+ "charts": [
+  {
+   "chart_name": "Top 10 Cost Centers by Budget Utilization",
+   "label": "Top 10 Cost Centers by Budget Utilization"
+  }
+ ],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Budget Management</b></span>\", \"col\": 12}}, {\"id\": \"hd0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\">CAPEX</span>\", \"col\": 12}}, {\"id\": \"n0Ap\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Approved CAPEX Budget\", \"col\": 3}}, {\"id\": \"n0Ac\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Actual CAPEX Budget\", \"col\": 3}}, {\"id\": \"n0Co\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Commitment CAPEX Budget\", \"col\": 3}}, {\"id\": \"n0Av\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Available CAPEX Budget\", \"col\": 3}}, {\"id\": \"hd1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\">Inventory</span>\", \"col\": 12}}, {\"id\": \"n1Ap\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Approved Inventory Budget\", \"col\": 3}}, {\"id\": \"n1Ac\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Actual Inventory Budget\", \"col\": 3}}, {\"id\": \"n1Co\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Commitment Inventory Budget\", \"col\": 3}}, {\"id\": \"n1Av\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Available Inventory Budget\", \"col\": 3}}, {\"id\": \"hd2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\">Opex</span>\", \"col\": 12}}, {\"id\": \"n2Ap\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Approved Opex Budget\", \"col\": 3}}, {\"id\": \"n2Ac\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Actual Opex Budget\", \"col\": 3}}, {\"id\": \"n2Co\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Commitment Opex Budget\", \"col\": 3}}, {\"id\": \"n2Av\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Available Opex Budget\", \"col\": 3}}, {\"id\": \"ha\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\">Alerts</span>\", \"col\": 12}}, {\"id\": \"na1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Budgets Exceeded\", \"col\": 3}}, {\"id\": \"na2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Budgets Near Limit\", \"col\": 3}}, {\"id\": \"ch\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Top 10 Cost Centers by Budget Utilization\", \"col\": 12}}, {\"id\": \"c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "calculator",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "GDL Budget",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Category",
+   "link_count": 0,
+   "link_to": "Budget Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget GL Mapping",
+   "link_count": 0,
+   "link_to": "Budget GL Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Control Settings",
+   "link_count": 0,
+   "link_to": "Budget Control Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budgeting",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Allocation",
+   "link_count": 0,
+   "link_to": "Budget Allocation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Revision",
+   "link_count": 0,
+   "link_to": "Budget Revision",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Transfer",
+   "link_count": 0,
+   "link_to": "Budget Transfer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Utilization",
+   "link_count": 0,
+   "link_to": "Budget Utilization",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 12,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget vs Actual",
+   "link_count": 0,
+   "link_to": "Budget vs Actual",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "CAPEX Budget Summary",
+   "link_count": 0,
+   "link_to": "CAPEX Budget Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Inventory Budget Summary",
+   "link_count": 0,
+   "link_to": "Inventory Budget Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Opex Budget Summary",
+   "link_count": 0,
+   "link_to": "Opex Budget Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Overall Budget Summary",
+   "link_count": 0,
+   "link_to": "Overall Budget Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Cost Center Budget Report",
+   "link_count": 0,
+   "link_to": "Cost Center Budget Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "GL Account Budget Report",
+   "link_count": 0,
+   "link_to": "GL Account Budget Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Monthly Budget Utilization",
+   "link_count": 0,
+   "link_to": "Monthly Budget Utilization",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget Commitment Report",
+   "link_count": 0,
+   "link_to": "Budget Commitment Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget Exceeded Report",
+   "link_count": 0,
+   "link_to": "Budget Exceeded Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget Revision History",
+   "link_count": 0,
+   "link_to": "Budget Revision History",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget Transfer Report",
+   "link_count": 0,
+   "link_to": "Budget Transfer Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  }
+ ],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Budget",
+ "name": "GDL Budget",
+ "number_cards": [
+  {
+   "label": "Total Approved CAPEX Budget",
+   "number_card_name": "Total Approved CAPEX Budget"
+  },
+  {
+   "label": "Total Actual CAPEX Budget",
+   "number_card_name": "Total Actual CAPEX Budget"
+  },
+  {
+   "label": "Total Commitment CAPEX Budget",
+   "number_card_name": "Total Commitment CAPEX Budget"
+  },
+  {
+   "label": "Total Available CAPEX Budget",
+   "number_card_name": "Total Available CAPEX Budget"
+  },
+  {
+   "label": "Total Approved Inventory Budget",
+   "number_card_name": "Total Approved Inventory Budget"
+  },
+  {
+   "label": "Total Actual Inventory Budget",
+   "number_card_name": "Total Actual Inventory Budget"
+  },
+  {
+   "label": "Total Commitment Inventory Budget",
+   "number_card_name": "Total Commitment Inventory Budget"
+  },
+  {
+   "label": "Total Available Inventory Budget",
+   "number_card_name": "Total Available Inventory Budget"
+  },
+  {
+   "label": "Total Approved Opex Budget",
+   "number_card_name": "Total Approved Opex Budget"
+  },
+  {
+   "label": "Total Actual Opex Budget",
+   "number_card_name": "Total Actual Opex Budget"
+  },
+  {
+   "label": "Total Commitment Opex Budget",
+   "number_card_name": "Total Commitment Opex Budget"
+  },
+  {
+   "label": "Total Available Opex Budget",
+   "number_card_name": "Total Available Opex Budget"
+  },
+  {
+   "label": "Budgets Exceeded",
+   "number_card_name": "Budgets Exceeded"
+  },
+  {
+   "label": "Budgets Near Limit",
+   "number_card_name": "Budgets Near Limit"
+  }
+ ],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 50,
+ "shortcuts": [],
+ "title": "GDL Budget",
+ "type": "Workspace"
+}

@@ -55,7 +55,8 @@ doctype_js = {
 	"Sales Invoice": "public/js/btc_cost_center.js",
 	"Delivery Note": ["public/js/btc_cost_center.js", "public/js/btc_balance.js", "public/js/btc_defaults.js"],
 	"Purchase Receipt": ["public/js/btc_cost_center.js", "public/js/btc_defaults.js"],
-	"Purchase Order": "public/js/btc_defaults.js",
+	"Purchase Order": ["public/js/btc_defaults.js", "public/js/gdl_budget.js"],
+	"Material Request": "public/js/gdl_budget.js",
 	"Sales Order": "public/js/btc_defaults.js",
 	"Stock Reconciliation": "public/js/btc_cost_center.js",
 	"Item": "public/js/item_code.js",
@@ -335,9 +336,19 @@ doc_events = {
 	"Sales Order": {"validate": "gdl_custom_app.btc.receipts.validate_sales_order"},
 	"Payment Entry": {"before_validate": "gdl_custom_app.btc.receipts.set_btc_payment_amounts"},
 	"Purchase Receipt": {
-		"validate": ["gdl_custom_app.btc.receipts.validate_purchase_receipt", _btc],
-		"on_submit": "gdl_custom_app.btc.receipts.post_usd_ledger",
-		"on_cancel": "gdl_custom_app.btc.receipts.reverse_usd_ledger",
+		"validate": [
+			"gdl_custom_app.btc.receipts.validate_purchase_receipt",
+			_btc,
+			"gdl_custom_app.gdl_budget.integration.validate_purchase_receipt",
+		],
+		"on_submit": [
+			"gdl_custom_app.btc.receipts.post_usd_ledger",
+			"gdl_custom_app.gdl_budget.integration.submit_purchase_receipt",
+		],
+		"on_cancel": [
+			"gdl_custom_app.btc.receipts.reverse_usd_ledger",
+			"gdl_custom_app.gdl_budget.integration.cancel_purchase_receipt",
+		],
 	},
 	"Stock Reconciliation": {"validate": _btc},
 	"Employee Separation": {"validate": "gdl_custom_app.gdl_hr.separation.refresh_notice_tracker"},
@@ -356,7 +367,17 @@ doc_events = {
 		"validate": [
 			"gdl_custom_app.overrides.purchase_order.validate",
 			"gdl_custom_app.btc.receipts.validate_purchase_order",
-		]
+		],
+		"before_submit": "gdl_custom_app.gdl_budget.integration.check_purchase_order",
+		"before_update_after_submit": "gdl_custom_app.gdl_budget.integration.check_purchase_order",
+		"on_submit": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
+		"on_update_after_submit": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
+		"on_cancel": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
+	},
+	"Material Request": {"validate": "gdl_custom_app.gdl_budget.integration.validate_material_request"},
+	"Purchase Invoice": {
+		"on_submit": "gdl_custom_app.gdl_budget.integration.submit_purchase_invoice",
+		"on_cancel": "gdl_custom_app.gdl_budget.integration.cancel_purchase_invoice",
 	},
 }
 

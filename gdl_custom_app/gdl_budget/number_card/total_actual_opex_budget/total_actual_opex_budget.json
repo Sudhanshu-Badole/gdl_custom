@@ -1,0 +1,20 @@
+{
+ "creation": "2026-12-01 10:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Budget Allocation",
+ "filters_json": "{\"metric\": \"actual\", \"budget_type\": \"Opex\"}",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Total Actual Opex Budget",
+ "method": "gdl_custom_app.gdl_budget.dashboard.get_card_value",
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Budget",
+ "name": "Total Actual Opex Budget",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Custom"
+}

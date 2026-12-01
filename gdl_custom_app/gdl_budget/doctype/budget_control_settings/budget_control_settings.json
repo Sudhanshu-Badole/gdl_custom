@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "budget_control",
+  "sec_validation",
+  "material_request_validation",
+  "purchase_order_validation",
+  "purchase_receipt_validation",
+  "col1",
+  "budget_exceeded",
+  "negative_budget",
+  "sec_scope",
+  "annual_budget_control",
+  "monthly_budget_control",
+  "group_cost_center_budget",
+  "col2",
+  "near_limit_percent",
+  "revision_requires_approval",
+  "transfer_requires_approval",
+  "sec_onetime",
+  "enable_one_time_limit",
+  "one_time_purchase_limit",
+  "exempt_cost_centers"
+ ],
+ "fields": [
+  {
+   "fieldname": "budget_control",
+   "fieldtype": "Check",
+   "label": "Budget Control Enabled",
+   "default": "1"
+  },
+  {
+   "fieldname": "sec_validation",
+   "fieldtype": "Section Break",
+   "label": "Validation by Transaction"
+  },
+  {
+   "fieldname": "material_request_validation",
+   "fieldtype": "Select",
+   "label": "Material Request Validation",
+   "options": "Warning\nStop\nIgnore",
+   "default": "Warning"
+  },
+  {
+   "fieldname": "purchase_order_validation",
+   "fieldtype": "Select",
+   "label": "Purchase Order Validation",
+   "options": "Warning\nStop\nIgnore",
+   "default": "Stop"
+  },
+  {
+   "fieldname": "purchase_receipt_validation",
+   "fieldtype": "Select",
+   "label": "Purchase Receipt Validation",
+   "options": "Warning\nStop\nIgnore",
+   "default": "Warning"
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "budget_exceeded",
+   "fieldtype": "Select",
+   "label": "Budget Exceeded",
+   "options": "Stop\nWarning",
+   "default": "Stop",
+   "description": "Set to Warning to downgrade every Stop to a warning."
+  },
+  {
+   "fieldname": "negative_budget",
+   "fieldtype": "Select",
+   "label": "Negative Budget",
+   "options": "Not Allowed\nAllowed",
+   "default": "Not Allowed",
+   "description": "When Allowed, available budget may go below zero (warning only)."
+  },
+  {
+   "fieldname": "sec_scope",
+   "fieldtype": "Section Break",
+   "label": "Control Scope"
+  },
+  {
+   "fieldname": "annual_budget_control",
+   "fieldtype": "Check",
+   "label": "Annual Budget Control",
+   "default": "1"
+  },
+  {
+   "fieldname": "monthly_budget_control",
+   "fieldtype": "Check",
+   "label": "Monthly Budget Control",
+   "default": "0",
+   "description": "Compare against the cumulative monthly budget up to the transaction month."
+  },
+  {
+   "fieldname": "group_cost_center_budget",
+   "fieldtype": "Check",
+   "label": "Group Cost Center Budget",
+   "default": "0",
+   "description": "Allow budgets on group cost centers; descendants consume the group's budget when they have none of their own."
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "near_limit_percent",
+   "fieldtype": "Percent",
+   "label": "Near Limit Warning %",
+   "default": "80"
+  },
+  {
+   "fieldname": "revision_requires_approval",
+   "fieldtype": "Check",
+   "label": "Budget Revision Approval Required",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transfer_requires_approval",
+   "fieldtype": "Check",
+   "label": "Budget Transfer Approval Required",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_onetime",
+   "fieldtype": "Section Break",
+   "label": "One-time Purchase Limit"
+  },
+  {
+   "fieldname": "enable_one_time_limit",
+   "fieldtype": "Check",
+   "label": "Enable One-time Purchase Limit",
+   "default": "1"
+  },
+  {
+   "fieldname": "one_time_purchase_limit",
+   "fieldtype": "Currency",
+   "label": "One-time Purchase Limit (per cost center)",
+   "default": "50000"
+  },
+  {
+   "fieldname": "exempt_cost_centers",
+   "fieldtype": "Table",
+   "label": "Exempt Cost Centers",
+   "options": "Budget Control Exempt Cost Center"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Budget",
+ "name": "Budget Control Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Budget Approver",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Budget Preparer",
+   "read": 1
+  },
+  {
+   "role": "Budget Reviewer",
+   "read": 1
+  },
+  {
+   "role": "Budget Approver",
+   "read": 1
+  },
+  {
+   "role": "Procurement Officer",
+   "read": 1
+  },
+  {
+   "role": "Finance Officer",
+   "read": 1
+  },
+  {
+   "role": "Finance Manager",
+   "read": 1
+  },
+  {
+   "role": "Department Head",
+   "read": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}
