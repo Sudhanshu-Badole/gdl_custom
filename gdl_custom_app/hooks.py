@@ -43,6 +43,7 @@ add_to_apps_screen = [
 
 # include js in doctype views
 doctype_js = {
+	"Project": "public/js/gdl_project.js",
 	"Exit Interview": "public/js/gdl_exit_interview.js",
 	"Employee Separation": "public/js/gdl_employee_separation.js",
 	"Full and Final Statement": "public/js/gdl_full_and_final.js",
@@ -234,6 +235,9 @@ override_whitelisted_methods = {
 # override_doctype_dashboards = {
 # 	"Task": "gdl_custom_app.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+	"Project": "gdl_custom_app.gdl_project.project.get_dashboard_data",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #
@@ -303,6 +307,8 @@ required_apps = ["frappe", "erpnext", "hrms"]
 # Cost Center auto-fill + BTC stock rules (gdl_custom_app/utils/btc.py). validate,
 # so it edits the rows in the same save, before any stock/GL posting.
 _btc = "gdl_custom_app.utils.btc.apply_btc_rules_and_cost_centers"
+# GDL Project: BOQ rows on purchase documents (gdl_custom_app/gdl_project/procurement.py)
+_boq = "gdl_custom_app.gdl_project.procurement"
 doc_events = {
 	"Item": {"before_insert": "gdl_custom_app.utils.item_code.set_item_code"},
 	"Stock Entry": {
@@ -340,7 +346,9 @@ doc_events = {
 			"gdl_custom_app.btc.receipts.validate_purchase_receipt",
 			_btc,
 			"gdl_custom_app.gdl_budget.integration.validate_purchase_receipt",
+			f"{_boq}.validate",
 		],
+		"on_change": f"{_boq}.update_progress",
 		"on_submit": [
 			"gdl_custom_app.btc.receipts.post_usd_ledger",
 			"gdl_custom_app.gdl_budget.integration.submit_purchase_receipt",
@@ -364,21 +372,40 @@ doc_events = {
 		"before_submit": "gdl_custom_app.gdl_hr.fnf.before_submit",
 	},
 	"Purchase Order": {
+		"before_validate": f"{_boq}.before_validate",
 		"validate": [
 			"gdl_custom_app.overrides.purchase_order.validate",
 			"gdl_custom_app.btc.receipts.validate_purchase_order",
+			f"{_boq}.validate",
 		],
-		"before_submit": "gdl_custom_app.gdl_budget.integration.check_purchase_order",
-		"before_update_after_submit": "gdl_custom_app.gdl_budget.integration.check_purchase_order",
+		"before_submit": ["gdl_custom_app.gdl_budget.integration.check_purchase_order", f"{_boq}.before_submit"],
+		"before_update_after_submit": [
+			"gdl_custom_app.gdl_budget.integration.check_purchase_order",
+			f"{_boq}.before_submit",
+		],
+		"on_change": f"{_boq}.update_progress",
 		"on_submit": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
 		"on_update_after_submit": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
 		"on_cancel": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
 	},
-	"Material Request": {"validate": "gdl_custom_app.gdl_budget.integration.validate_material_request"},
+	"Material Request": {
+		"before_validate": f"{_boq}.before_validate",
+		"validate": ["gdl_custom_app.gdl_budget.integration.validate_material_request", f"{_boq}.validate"],
+	},
 	"Purchase Invoice": {
+		"before_validate": f"{_boq}.before_validate",
+		"validate": f"{_boq}.validate",
+		"before_submit": f"{_boq}.before_submit",
 		"on_submit": "gdl_custom_app.gdl_budget.integration.submit_purchase_invoice",
 		"on_cancel": "gdl_custom_app.gdl_budget.integration.cancel_purchase_invoice",
+		"on_change": f"{_boq}.update_progress",
 	},
+	# GDL Project: Project ID GDL_XX_YY_zzzz and the lifecycle stage rules (gdl_custom_app/gdl_project/project.py)
+	"Project": {
+		"autoname": "gdl_custom_app.gdl_project.project.autoname",
+		"validate": "gdl_custom_app.gdl_project.project.validate",
+	},
+	"Project Type": {"validate": "gdl_custom_app.gdl_project.project.validate_project_type"},
 }
 
 override_doctype_class = {
