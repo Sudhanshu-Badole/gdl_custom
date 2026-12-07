@@ -66,7 +66,7 @@
 						<span class="text-muted small">${esc(b.boq_title || "")}</span></td>
 					<td>${esc(b.segregation)}</td><td>${esc(__(b.workflow_state || ""))}</td>
 					<td class="text-right">${fmt(b.total_amount)}</td><td class="text-right">${fmt(b.ordered_amount)}</td>
-					<td class="text-right">${fmt(b.billed_amount)}</td></tr>`
+					<td class="text-right">${fmt(b.billed_amount)}</td><td class="text-right">${fmt(b.capitalized_amount)}</td></tr>`
 			)
 			.join("");
 		let group_rows = "";
@@ -86,7 +86,8 @@
 			<table class="table table-bordered table-sm" style="font-size: 12px"><thead><tr>
 				<th>${__("BOQ")}</th><th>${__("Segregation")}</th><th>${__("Status")}</th>
 				<th class="text-right">${__("BOQ Amount")}</th><th class="text-right">${__("Ordered")}</th>
-				<th class="text-right">${__("Billed")}</th></tr></thead><tbody>${boq_rows}</tbody></table>
+				<th class="text-right">${__("Billed")}</th><th class="text-right">${__("Capitalized")}</th></tr></thead>
+				<tbody>${boq_rows}</tbody></table>
 			${
 				group_rows
 					? `<b>${__("Approved BOQs by Item Group")}</b>

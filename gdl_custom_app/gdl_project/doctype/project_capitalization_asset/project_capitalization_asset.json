@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-07 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "asset_name",
+  "item_code",
+  "asset_category",
+  "location",
+  "cost",
+  "column_break_1",
+  "department",
+  "custodian",
+  "maintenance_department",
+  "boq_item",
+  "asset_key",
+  "asset",
+  "asset_capitalization"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "asset_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Asset Name",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "description": "A fixed asset item; its Asset Category gives the accounts, useful life and depreciation method.",
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Asset Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.asset_category",
+   "fieldname": "asset_category",
+   "fieldtype": "Link",
+   "label": "Asset Category",
+   "options": "Asset Category",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Location",
+   "options": "Location",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cost",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Operational department the asset is handed over to.",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Responsible Department",
+   "options": "Department"
+  },
+  {
+   "description": "Owner of the asset after handover.",
+   "fieldname": "custodian",
+   "fieldtype": "Link",
+   "label": "Custodian",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "maintenance_department",
+   "fieldtype": "Link",
+   "label": "Maintenance Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "boq_item",
+   "fieldtype": "Link",
+   "label": "BOQ Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "asset_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Asset Key",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Asset",
+   "no_copy": 1,
+   "options": "Asset",
+   "read_only": 1
+  },
+  {
+   "fieldname": "asset_capitalization",
+   "fieldtype": "Link",
+   "label": "Asset Capitalization",
+   "no_copy": 1,
+   "options": "Asset Capitalization",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Project",
+ "name": "Project Capitalization Asset",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

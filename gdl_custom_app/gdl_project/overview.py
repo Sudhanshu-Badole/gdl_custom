@@ -97,7 +97,7 @@ def pending_approvals(project, user=None):
 	"""Open workflow actions on this project's documents that the user can act on."""
 	user = user or frappe.session.user
 	refs = [("Project", project)]
-	for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision"):
+	for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision", "Project Capitalization"):
 		refs += [(doctype, n) for n in frappe.get_all(doctype, filters={"project": project, "docstatus": 0}, pluck="name")]
 	roles = frappe.get_roles(user)
 	condition = " or ".join(["(wa.reference_doctype = %s and wa.reference_name = %s)"] * len(refs))

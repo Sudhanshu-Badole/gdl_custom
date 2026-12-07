@@ -431,7 +431,7 @@ doc_events = {
 	},
 	**{
 		doctype: {"on_update": "gdl_custom_app.gdl_project.alerts.notify_approvers"}
-		for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision")
+		for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision", "Project Capitalization")
 	},
 	"Project Type": {"validate": "gdl_custom_app.gdl_project.project.validate_project_type"},
 	"Expense Claim": {"before_validate": f"{_cc}.before_validate", "validate": f"{_cc}.validate"},

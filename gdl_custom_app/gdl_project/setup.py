@@ -4,6 +4,7 @@ Phase 1: Project Type codes, BOQ segregations, custom fields on Project and the 
 lifecycle and the BOQ approval workflows.
 Phase 2: Project Cost Categories, the Cost Category field on project cost rows, Task fields, the Planning / Budget /
 Issues tabs of the Project form, GDL Project Settings defaults and the Project Budget (Revision) approval workflows.
+Phase 3: project fields on Asset and the Project Capitalization approval workflow.
 Run from the project_setup patch; safe to re-run."""
 
 import json
@@ -134,6 +135,29 @@ BUDGET_TRANSITIONS = (
 	("Pending Approval", "Reject", "Rejected", BUDGET_APPROVER),
 	("Rejected", "Revise", "Draft", PREPARER),
 	("Approved", "Cancel", "Cancelled", BUDGET_APPROVER),
+)
+
+# ---- Project Capitalization: Preparation -> Technical Verification -> Capitalization -----------------------------
+
+CAPITALIZATION_WORKFLOW = "Project Capitalization Approval"
+CAPITALIZER = "Accounts Manager"
+CAPITALIZATION_STATES = (
+	("Draft", 0, PREPARER, "Warning"),
+	("Pending Verification", 0, APPROVER, "Primary"),
+	("Pending Capitalization", 0, CAPITALIZER, "Primary"),
+	("Capitalized", 1, CAPITALIZER, "Success"),
+	("Rejected", 0, PREPARER, "Danger"),
+	("Cancelled", 2, CAPITALIZER, "Inverse"),
+)
+CAPITALIZATION_TRANSITIONS = (
+	("Draft", "Submit for Verification", "Pending Verification", PREPARER),
+	("Pending Verification", "Verify", "Pending Capitalization", APPROVER),
+	("Pending Verification", "Return to Preparer", "Draft", APPROVER),
+	("Pending Verification", "Reject", "Rejected", APPROVER),
+	("Pending Capitalization", "Capitalize", "Capitalized", CAPITALIZER),
+	("Pending Capitalization", "Return to Preparer", "Draft", CAPITALIZER),
+	("Rejected", "Revise", "Draft", PREPARER),
+	("Capitalized", "Cancel", "Cancelled", CAPITALIZER),
 )
 
 STAGE_IS = "eval:doc.custom_project_stage=='{}'"
@@ -541,7 +565,56 @@ def custom_fields():
 		)
 	]
 	fields["Task"] = task_fields()
+	fields["Asset"] = asset_fields()
 	return fields
+
+
+def asset_fields():
+	"""Project -> BOQ -> Capitalization -> Asset traceability, and maintenance responsibility after handover."""
+	return [
+		{
+			"fieldname": "custom_maintenance_department",
+			"label": "Maintenance Department",
+			"fieldtype": "Link",
+			"options": "Department",
+			"insert_after": "department",
+		},
+		{
+			"fieldname": "custom_project_section",
+			"label": "Project Reference",
+			"fieldtype": "Section Break",
+			"insert_after": "custom_maintenance_department",
+			"collapsible": 1,
+			"depends_on": "eval:doc.custom_project",
+		},
+		{
+			"fieldname": "custom_project",
+			"label": "Project",
+			"fieldtype": "Link",
+			"options": "Project",
+			"insert_after": "custom_project_section",
+			"read_only": 1,
+			"search_index": 1,
+			"in_standard_filter": 1,
+		},
+		{
+			"fieldname": "custom_project_boq",
+			"label": "Project BOQ",
+			"fieldtype": "Link",
+			"options": "Project BOQ",
+			"insert_after": "custom_project",
+			"read_only": 1,
+			"search_index": 1,
+		},
+		{
+			"fieldname": "custom_project_capitalization",
+			"label": "Project Capitalization",
+			"fieldtype": "Link",
+			"options": "Project Capitalization",
+			"insert_after": "custom_project_boq",
+			"read_only": 1,
+		},
+	]
 
 
 def execute():
@@ -560,6 +633,13 @@ def execute():
 	budget_transitions = [(*t, None) for t in BUDGET_TRANSITIONS]
 	create_workflow("Project Budget", BUDGET_WORKFLOW, "workflow_state", BUDGET_STATES, budget_transitions)
 	create_workflow("Project Budget Revision", REVISION_WORKFLOW, "workflow_state", BUDGET_STATES, budget_transitions)
+	create_workflow(
+		"Project Capitalization",
+		CAPITALIZATION_WORKFLOW,
+		"workflow_state",
+		CAPITALIZATION_STATES,
+		[(*t, None) for t in CAPITALIZATION_TRANSITIONS],
+	)
 	frappe.db.commit()
 
 

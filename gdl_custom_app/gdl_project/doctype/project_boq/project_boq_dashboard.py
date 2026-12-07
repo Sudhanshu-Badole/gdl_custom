@@ -8,5 +8,7 @@ def get_data():
 		"transactions": [
 			{"label": _("Procurement"), "items": ["Material Request", "Purchase Order", "Purchase Receipt"]},
 			{"label": _("Billing"), "items": ["Purchase Invoice"]},
+			{"label": _("Assets"), "items": ["Project Capitalization", "Asset"]},
 		],
+		"non_standard_fieldnames": {"Project Capitalization": "project_boq"},
 	}

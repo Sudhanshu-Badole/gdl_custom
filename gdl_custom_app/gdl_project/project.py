@@ -155,10 +155,31 @@ def _on_stage_change(doc, stage, previous):
 	# ERPNext's actual_start/end_date are recomputed from timesheets on every save, so the stage dates live apart
 	if stage == "In Progress" and not doc.get("custom_execution_start_date"):
 		doc.custom_execution_start_date = nowdate()
+	if stage == "Closed":
+		_warn_uncapitalized(doc)
 	if stage == "Completed":
 		doc.custom_completion_date = nowdate()
 	elif previous == "Completed":
 		doc.custom_completion_date = None  # reopened
+
+
+def _warn_uncapitalized(doc):
+	"""Closing with CWIP cost still on the project's BOQs is allowed (capitalization may follow), but flagged."""
+	from gdl_custom_app.gdl_project.doctype.project_capitalization.project_capitalization import get_available_costs
+
+	left = sum(
+		flt(v["amount"])
+		for boq in frappe.get_all("Project BOQ", filters={"project": doc.name, "docstatus": 1}, pluck="name")
+		for v in get_available_costs(boq).values()
+	)
+	if left > 0.005:
+		frappe.msgprint(
+			_("{0} of CWIP cost on this project's BOQs is not capitalized yet. Capitalize it with Project Capitalization.").format(
+				frappe.format(left, "Currency")
+			),
+			title=_("Uncapitalized CWIP"),
+			indicator="orange",
+		)
 
 
 def _log_schedule_revision(doc, before, stage_before_save):
@@ -217,6 +238,8 @@ def restore_stage_status(project):
 def get_dashboard_data(data):
 	data["transactions"].append({"label": _("BOQ"), "items": ["Project BOQ"]})
 	data["transactions"].append({"label": _("Budget & Issues"), "items": ["Project Budget", "Project Issue"]})
+	data["transactions"].append({"label": _("Assets"), "items": ["Project Capitalization", "Asset"]})
+	data.setdefault("non_standard_fieldnames", {})["Asset"] = "custom_project"
 	return data
 
 
@@ -238,6 +261,7 @@ def get_boq_summary(project):
 			"total_amount",
 			"ordered_amount",
 			"billed_amount",
+			"capitalized_amount",
 		],
 		order_by="segregation, creation",
 	)

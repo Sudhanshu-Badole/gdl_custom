@@ -10,6 +10,7 @@
   "segregation_name",
   "capitalization_rule",
   "cost_category",
+  "default_asset_item",
   "column_break_1",
   "description"
  ],
@@ -40,6 +41,13 @@
    "options": "Project Cost Category"
   },
   {
+   "description": "Fixed asset item proposed for the assets capitalized from BOQs of this segregation.",
+   "fieldname": "default_asset_item",
+   "fieldtype": "Link",
+   "label": "Default Asset Item",
+   "options": "Item"
+  },
+  {
    "fieldname": "column_break_1",
    "fieldtype": "Column Break"
   },
@@ -51,7 +59,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-06 10:00:00.000000",
+ "modified": "2026-12-07 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "GDL Project",
  "name": "BOQ Segregation",
