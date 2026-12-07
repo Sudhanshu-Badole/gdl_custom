@@ -102,7 +102,7 @@
 	// ---- Dashboard and tab summaries (gdl_custom_app.gdl_project.overview.get_overview) ----------------------
 
 	const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
-	const date = (v) => (v ? frappe.datetime.str_to_user(v) : "");
+	const date = (v) => (v ? frappe.datetime.str_to_user(String(v).slice(0, 10)) : ""); // Task dates are datetimes in v16
 	const link = (doctype, name, label) =>
 		`<a href="/app/${frappe.router.slug(doctype)}/${encodeURIComponent(name)}">${esc(label || name)}</a>`;
 	// list filters go in the query string; list conditions such as ["in", [...]] as JSON
@@ -126,7 +126,7 @@
 	}
 
 	function card(title, value, sub, color) {
-		return `<div class="gdl-card" style="flex: 1 1 170px; min-width: 170px; border: 1px solid var(--border-color);
+		return `<div class="gdl-card" style="flex: 1 1 130px; min-width: 130px; border: 1px solid var(--border-color);
 			border-radius: var(--border-radius-md); padding: 10px 12px; background: var(--card-bg)">
 			<div class="text-muted small">${title}</div>
 			<div style="font-size: 18px; font-weight: 600; ${color ? `color: var(--${color}-600)` : ""}">${value}</div>
@@ -176,12 +176,10 @@
 				d.issues.critical ? "red" : null
 			),
 		];
-		frm._gdl_dashboard?.parent().remove(); // a second refresh may finish before the first one
-		frm._gdl_dashboard = frm.dashboard.add_section(
-			`<div class="flex flex-wrap" style="gap: 10px">${cards.join("")}</div>`,
-			__("Project Dashboard")
+		// own field at the top of the Details tab: Frappe's form dashboard area sits in the Connections tab
+		frm.get_field("custom_dashboard_html")?.$wrapper.html(
+			`<div class="flex flex-wrap" style="gap: 10px; margin-bottom: 6px">${cards.join("")}</div>`
 		);
-		frm.dashboard.show();
 	}
 
 	function planning_html(frm, d) {

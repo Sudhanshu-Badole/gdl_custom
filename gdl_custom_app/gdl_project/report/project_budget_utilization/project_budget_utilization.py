@@ -44,9 +44,9 @@ def columns(group):
 		money("actual", _("Actual Cost")),
 		money("committed", _("Committed")),
 		money("variance", _("Budget Variance")),
-		{"fieldname": "variance_percent", "label": _("Variance %"), "fieldtype": "Percent", "width": 90},
+		{"fieldname": "variance_percent", "label": _("Variance %"), "fieldtype": "Percent", "width": 90, "disable_total": True},
 		money("remaining", _("Remaining Budget")),
-		{"fieldname": "used_percent", "label": _("Used %"), "fieldtype": "Percent", "width": 80},
+		{"fieldname": "used_percent", "label": _("Used %"), "fieldtype": "Percent", "width": 80, "disable_total": True},
 	]
 	return cols
 

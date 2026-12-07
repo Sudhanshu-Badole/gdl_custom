@@ -166,6 +166,19 @@ STAGE_IS = "eval:doc.custom_project_stage=='{}'"
 def project_fields():
 	on_hold = STAGE_IS.format("On Hold")
 	return [
+		# dashboard cards (Overall Progress, Budget Used, Next Milestone, Pending Approvals, Critical Issues) on top
+		{
+			"fieldname": "custom_dashboard_html",
+			"label": "Project Dashboard",
+			"fieldtype": "HTML",
+			"insert_after": "naming_series",
+			"depends_on": "eval:doc.custom_is_gdl_project && !doc.__islocal",
+		},
+		{
+			"fieldname": "custom_dashboard_section",
+			"fieldtype": "Section Break",
+			"insert_after": "custom_dashboard_html",
+		},
 		{
 			"fieldname": STAGE_FIELD,
 			"label": "Project Stage",

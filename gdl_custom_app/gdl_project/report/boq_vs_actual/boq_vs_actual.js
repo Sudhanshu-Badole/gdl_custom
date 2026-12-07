@@ -22,6 +22,8 @@ frappe.query_reports["BOQ vs Actual"] = {
 		{ fieldname: "item_group", label: __("Item Group"), fieldtype: "Link", options: "Item Group" },
 	],
 	formatter(value, row, column, data, default_formatter) {
+		// total row of a column without a total (rates, %, mixed units): blank, not 0
+		if (column.disable_total && (value === "" || value == null)) return "";
 		value = default_formatter(value, row, column, data);
 		if (data && column.fieldname === "cost_variation" && data.cost_variation > 0.005) {
 			return `<span style="color: var(--red-600)">${value}</span>`;

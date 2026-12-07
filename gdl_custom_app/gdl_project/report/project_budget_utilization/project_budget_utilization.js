@@ -25,6 +25,8 @@ frappe.query_reports["Project Budget Utilization"] = {
 		{ fieldname: "only_overruns", label: __("Only Over Budget"), fieldtype: "Check" },
 	],
 	formatter(value, row, column, data, default_formatter) {
+		// total row of a column without a total (rates, %, mixed units): blank, not 0
+		if (column.disable_total && (value === "" || value == null)) return "";
 		value = default_formatter(value, row, column, data);
 		if (!data) return value;
 		if (column.fieldname === "used_percent" && data.used_percent > 100) return `<b style="color: var(--red-600)">${value}</b>`;

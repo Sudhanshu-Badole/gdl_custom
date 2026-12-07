@@ -17,7 +17,13 @@ def execute(filters=None):
 
 
 def columns():
-	qty = lambda name, label, width=90: {"fieldname": name, "label": label, "fieldtype": "Float", "width": width}  # noqa: E731
+	qty = lambda name, label, width=90: {  # noqa: E731
+		"fieldname": name,
+		"label": label,
+		"fieldtype": "Float",
+		"width": width,
+		"disable_total": True,  # the lines are in different units
+	}
 	money = lambda name, label: {"fieldname": name, "label": label, "fieldtype": "Currency", "width": 120}  # noqa: E731
 	return [
 		{"fieldname": "project", "label": _("Project"), "fieldtype": "Link", "options": "Project", "width": 130},
@@ -28,7 +34,7 @@ def columns():
 		{"fieldname": "item_name", "label": _("Item Name"), "fieldtype": "Data", "width": 160},
 		{"fieldname": "uom", "label": _("UOM"), "fieldtype": "Link", "options": "UOM", "width": 80},
 		qty("boq_qty", _("BOQ Qty")),
-		money("rate", _("BOQ Rate")),
+		dict(money("rate", _("BOQ Rate")), disable_total=True),
 		money("boq_amount", _("BOQ Cost")),
 		qty("procured_qty", _("Procured Qty")),
 		qty("received_qty", _("Received Qty")),
