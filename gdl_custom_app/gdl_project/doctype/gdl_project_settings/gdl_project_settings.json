@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-06 10:00:00.000000",
+ "description": "Budget alerts, reminders and escalation for GDL projects.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "manpower_cost_category",
+  "boq_budget_check",
+  "budget_alert_percent",
+  "section_break_alerts",
+  "enable_alerts",
+  "reminder_days",
+  "approval_reminder_days",
+  "column_break_1",
+  "escalation_days",
+  "escalation_users"
+ ],
+ "fields": [
+  {
+   "description": "Costing amount of timesheets is booked to this category.",
+   "fieldname": "manpower_cost_category",
+   "fieldtype": "Link",
+   "label": "Timesheet Cost Category",
+   "options": "Project Cost Category"
+  },
+  {
+   "default": "1",
+   "description": "A BOQ cannot pass Budget Validation when the approved BOQs of its Cost Category would exceed the revised Project Budget of that category.",
+   "fieldname": "boq_budget_check",
+   "fieldtype": "Check",
+   "label": "Check BOQs against the Project Budget"
+  },
+  {
+   "default": "90",
+   "description": "Alert the Project Manager when a budget category is used up to this share.",
+   "fieldname": "budget_alert_percent",
+   "fieldtype": "Percent",
+   "label": "Budget Alert at (%)"
+  },
+  {
+   "fieldname": "section_break_alerts",
+   "fieldtype": "Section Break",
+   "label": "Reminders and Escalation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_alerts",
+   "fieldtype": "Check",
+   "label": "Send Daily Alerts"
+  },
+  {
+   "default": "7",
+   "description": "Upcoming milestones and project end dates.",
+   "fieldname": "reminder_days",
+   "fieldtype": "Int",
+   "label": "Remind Before (Days)"
+  },
+  {
+   "default": "2",
+   "fieldname": "approval_reminder_days",
+   "fieldtype": "Int",
+   "label": "Pending Approval Reminder After (Days)"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "3",
+   "description": "Overdue tasks, delayed milestones, open critical issues and approvals pending this long go to the escalation users as well.",
+   "fieldname": "escalation_days",
+   "fieldtype": "Int",
+   "label": "Escalate After (Days Overdue)"
+  },
+  {
+   "fieldname": "escalation_users",
+   "fieldtype": "Table MultiSelect",
+   "label": "Escalate To",
+   "options": "Project Escalation User"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-06 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Project",
+ "name": "GDL Project Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Projects Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Projects User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

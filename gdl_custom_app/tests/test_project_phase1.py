@@ -73,6 +73,8 @@ class ProjectBase(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		frappe.db.set_single_value("Budget Control Settings", "budget_control", 0)
+		# phase 1 covers the BOQ flow itself; the check against the Project Budget is tested in phase 2
+		frappe.db.set_single_value("GDL Project Settings", "boq_budget_check", 0)
 		self.cwip = frappe.db.get_value(
 			"Account", {"company": COMPANY, "account_type": "Capital Work in Progress", "is_group": 0}, "name"
 		)

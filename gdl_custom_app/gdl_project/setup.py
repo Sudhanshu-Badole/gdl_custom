@@ -1,5 +1,9 @@
-"""Idempotent setup for the GDL Project module (phase 1): Project Type codes, BOQ segregations, custom fields on Project
-and the purchase documents, the project lifecycle and the BOQ approval workflows.
+"""Idempotent setup for the GDL Project module.
+
+Phase 1: Project Type codes, BOQ segregations, custom fields on Project and the purchase documents, the project
+lifecycle and the BOQ approval workflows.
+Phase 2: Project Cost Categories, the Cost Category field on project cost rows, Task fields, the Planning / Budget /
+Issues tabs of the Project form, GDL Project Settings defaults and the Project Budget (Revision) approval workflows.
 Run from the project_setup patch; safe to re-run."""
 
 import json
@@ -33,6 +37,22 @@ PRIORITY_BASIS = (
 PREPARER = "Projects User"
 VALIDATOR = "Budget Reviewer"
 APPROVER = "Projects Manager"
+BUDGET_APPROVER = "Budget Approver"
+
+# BBP budget categories
+COST_CATEGORIES = (
+	"Manpower",
+	"Materials",
+	"Equipment",
+	"Travel",
+	"Consultancy",
+	"Civil Works",
+	"Electrical Works",
+	"Mechanical Works",
+	"Other Direct Costs",
+)
+SEGREGATION_CATEGORY = {"Civil": "Civil Works", "Electrical": "Electrical Works"}
+TIMESHEET_CATEGORY = "Manpower"
 
 # ---- Project lifecycle (non-submittable: every state is docstatus 0) -------------------------------------------
 
@@ -94,6 +114,26 @@ BOQ_TRANSITIONS = (
 	("Pending Approval", "Reject", "Rejected", APPROVER),
 	("Rejected", "Revise", "Draft", PREPARER),
 	("Approved", "Cancel", "Cancelled", APPROVER),
+)
+
+# ---- Project Budget and Project Budget Revision: Preparation -> Approval ------------------------------------------
+
+BUDGET_WORKFLOW = "Project Budget Approval"
+REVISION_WORKFLOW = "Project Budget Revision Approval"
+BUDGET_STATES = (
+	("Draft", 0, PREPARER, "Warning"),
+	("Pending Approval", 0, BUDGET_APPROVER, "Primary"),
+	("Approved", 1, BUDGET_APPROVER, "Success"),
+	("Rejected", 0, PREPARER, "Danger"),
+	("Cancelled", 2, BUDGET_APPROVER, "Inverse"),
+)
+BUDGET_TRANSITIONS = (
+	("Draft", "Submit for Approval", "Pending Approval", PREPARER),
+	("Pending Approval", "Approve", "Approved", BUDGET_APPROVER),
+	("Pending Approval", "Return to Preparer", "Draft", BUDGET_APPROVER),
+	("Pending Approval", "Reject", "Rejected", BUDGET_APPROVER),
+	("Rejected", "Revise", "Draft", PREPARER),
+	("Approved", "Cancel", "Cancelled", BUDGET_APPROVER),
 )
 
 STAGE_IS = "eval:doc.custom_project_stage=='{}'"
@@ -322,10 +362,40 @@ def project_fields():
 			"insert_after": "custom_stakeholders_section",
 		},
 		{
+			"fieldname": "custom_planning_tab",
+			"label": "Planning & Progress",
+			"fieldtype": "Tab Break",
+			"insert_after": "custom_stakeholders",
+			"depends_on": "eval:doc.custom_is_gdl_project",
+		},
+		{
+			"fieldname": "custom_planning_html",
+			"label": "Planning Summary",
+			"fieldtype": "HTML",
+			"insert_after": "custom_planning_tab",
+		},
+		{
+			"fieldname": "custom_progress_section",
+			"label": "Progress History",
+			"fieldtype": "Section Break",
+			"insert_after": "custom_planning_html",
+			"collapsible": 1,
+			"description": "Planned vs actual progress, recorded weekly.",
+		},
+		{
+			"fieldname": "custom_progress_history",
+			"label": "Progress History",
+			"fieldtype": "Table",
+			"options": "Project Progress Log",
+			"insert_after": "custom_progress_section",
+			"read_only": 1,
+			"no_copy": 1,
+		},
+		{
 			"fieldname": "custom_boq_tab",
 			"label": "BOQ",
 			"fieldtype": "Tab Break",
-			"insert_after": "custom_stakeholders",
+			"insert_after": "custom_progress_history",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
@@ -333,6 +403,32 @@ def project_fields():
 			"label": "BOQ Summary",
 			"fieldtype": "HTML",
 			"insert_after": "custom_boq_tab",
+		},
+		{
+			"fieldname": "custom_budget_tab",
+			"label": "Budget & Cost",
+			"fieldtype": "Tab Break",
+			"insert_after": "custom_boq_html",
+			"depends_on": "eval:doc.custom_is_gdl_project",
+		},
+		{
+			"fieldname": "custom_budget_html",
+			"label": "Budget Summary",
+			"fieldtype": "HTML",
+			"insert_after": "custom_budget_tab",
+		},
+		{
+			"fieldname": "custom_issues_tab",
+			"label": "Issues & Risks",
+			"fieldtype": "Tab Break",
+			"insert_after": "custom_budget_html",
+			"depends_on": "eval:doc.custom_is_gdl_project",
+		},
+		{
+			"fieldname": "custom_issues_html",
+			"label": "Issues Summary",
+			"fieldtype": "HTML",
+			"insert_after": "custom_issues_tab",
 		},
 	]
 
@@ -363,6 +459,46 @@ def boq_row_fields():
 
 
 BOQ_ROW_DOCTYPES = ("Material Request Item", "Purchase Order Item", "Purchase Receipt Item", "Purchase Invoice Item")
+# row doctype -> field the Cost Category goes after
+COST_ROW_DOCTYPES = {
+	**{doctype: "custom_boq_detail" for doctype in BOQ_ROW_DOCTYPES},
+	"Stock Entry Detail": "project",
+	"Expense Claim Detail": "project",
+	"Journal Entry Account": "project",
+}
+
+
+def cost_category_field(insert_after, **extra):
+	return {
+		"fieldname": "custom_cost_category",
+		"label": "Project Cost Category",
+		"fieldtype": "Link",
+		"options": "Project Cost Category",
+		"insert_after": insert_after,
+		"print_hide": 1,
+		"description": "Budget category of the project cost. Required on rows of GDL projects.",
+		**extra,
+	}
+
+
+def task_fields():
+	return [
+		{
+			"fieldname": "custom_responsible",
+			"label": "Responsible",
+			"fieldtype": "Link",
+			"options": "User",
+			"insert_after": "priority",
+			"in_standard_filter": 1,
+			"description": "Assigned the task; reminders and escalations go to this person.",
+		},
+		{
+			"fieldname": "custom_remarks",
+			"label": "Remarks / Issues",
+			"fieldtype": "Small Text",
+			"insert_after": "description",
+		},
+	]
 
 
 def custom_fields():
@@ -390,6 +526,21 @@ def custom_fields():
 	}
 	for doctype in BOQ_ROW_DOCTYPES:
 		fields[doctype] = boq_row_fields()
+	for doctype, after in COST_ROW_DOCTYPES.items():
+		fields.setdefault(doctype, []).append(cost_category_field(after))
+	fields["Item Group"] = [
+		cost_category_field(
+			"parent_item_group",
+			description="Default Project Cost Category of project purchases and issues of items in this group "
+			"(and its sub-groups).",
+		)
+	]
+	fields["Expense Claim Type"] = [
+		cost_category_field(
+			"expense_type", description="Default Project Cost Category of project expense claims of this type."
+		)
+	]
+	fields["Task"] = task_fields()
 	return fields
 
 
@@ -401,14 +552,19 @@ def execute():
 		place_in_field_order(doctype, dfs)
 	make_property_setter("Project", "priority", "options", PRIORITIES, "Text", validate_fields_for_doctype=False)
 	create_project_types()
+	create_cost_categories()
 	create_segregations()
+	set_default_settings()
 	create_workflow("Project", PROJECT_WORKFLOW, STAGE_FIELD, project_states(), project_transitions(), override_status=1)
 	create_workflow("Project BOQ", BOQ_WORKFLOW, "workflow_state", boq_states(), boq_transitions())
+	budget_transitions = [(*t, None) for t in BUDGET_TRANSITIONS]
+	create_workflow("Project Budget", BUDGET_WORKFLOW, "workflow_state", BUDGET_STATES, budget_transitions)
+	create_workflow("Project Budget Revision", REVISION_WORKFLOW, "workflow_state", BUDGET_STATES, budget_transitions)
 	frappe.db.commit()
 
 
 def create_roles():
-	for role in (PREPARER, VALIDATOR, APPROVER):
+	for role in (PREPARER, VALIDATOR, APPROVER, BUDGET_APPROVER):
 		if not frappe.db.exists("Role", role):
 			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(ignore_permissions=True)
 
@@ -445,6 +601,12 @@ def create_project_types():
 			)
 
 
+def create_cost_categories():
+	for name in COST_CATEGORIES:
+		if not frappe.db.exists("Project Cost Category", name):
+			frappe.get_doc({"doctype": "Project Cost Category", "category_name": name}).insert(ignore_permissions=True)
+
+
 def create_segregations():
 	for name, rule, description in SEGREGATIONS:
 		if not frappe.db.exists("BOQ Segregation", name):
@@ -454,8 +616,23 @@ def create_segregations():
 					"segregation_name": name,
 					"capitalization_rule": rule,
 					"description": description,
+					"cost_category": SEGREGATION_CATEGORY.get(name),
 				}
 			).insert(ignore_permissions=True)
+		elif not frappe.db.get_value("BOQ Segregation", name, "cost_category") and name in SEGREGATION_CATEGORY:
+			frappe.db.set_value("BOQ Segregation", name, "cost_category", SEGREGATION_CATEGORY[name])
+
+
+def set_default_settings():
+	"""Store the defaults of GDL Project Settings the first time (single values do not exist until saved)."""
+	if frappe.db.exists("Singles", {"doctype": "GDL Project Settings"}):
+		return
+	settings = frappe.get_single("GDL Project Settings")
+	for df in settings.meta.fields:
+		if df.default and settings.get(df.fieldname) in (None, ""):
+			settings.set(df.fieldname, df.default)
+	settings.manpower_cost_category = TIMESHEET_CATEGORY
+	settings.save(ignore_permissions=True)
 
 
 def project_states():
@@ -500,6 +677,7 @@ def create_workflow(doctype, name, state_field, states, transitions, override_st
 	wf.workflow_state_field = state_field
 	wf.is_active = 1
 	wf.override_status = override_status
+	# Frappe's workflow emails attach a PDF print per approver; gdl_project.alerts notifies the approvers instead
 	wf.send_email_alert = 0
 	for state, status, role, _style in states:
 		wf.append("states", {"state": state, "doc_status": str(status), "allow_edit": role})

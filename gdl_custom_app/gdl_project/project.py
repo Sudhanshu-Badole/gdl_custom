@@ -197,11 +197,26 @@ def get_stage(project):
 	return frappe.db.get_value("Project", project, ["custom_is_gdl_project", "custom_project_stage"], as_dict=True)
 
 
+def restore_stage_status(project):
+	"""When a task changes, ERPNext's Project.update_project() recomputes the status from task progress and writes it
+	straight to the database (no validate). Put the status of the project's stage back for GDL projects."""
+	v = frappe.db.get_value(
+		"Project", project, ["custom_is_gdl_project", "custom_project_stage", "status"], as_dict=True
+	)
+	if not v or not v.custom_is_gdl_project:
+		return
+	status = STAGE_STATUS.get(v.custom_project_stage or "Draft")
+	if status and status != v.status:
+		frappe.db.set_value("Project", project, "status", status, update_modified=False)
+	frappe.clear_document_cache("Project", project)
+
+
 # ---- Project form ----------------------------------------------------------------------------------------------
 
 
 def get_dashboard_data(data):
 	data["transactions"].append({"label": _("BOQ"), "items": ["Project BOQ"]})
+	data["transactions"].append({"label": _("Budget & Issues"), "items": ["Project Budget", "Project Issue"]})
 	return data
 
 

@@ -172,6 +172,7 @@ scheduler_events = {
 	"daily": [
 		"gdl_custom_app.gdl_custom_app.doctype.btc_restriction.btc_restriction.expire_restrictions",
 		"gdl_custom_app.gdl_hr.closure.close_due_separations",
+		"gdl_custom_app.gdl_project.alerts.daily",
 	],
 }
 
@@ -309,16 +310,20 @@ required_apps = ["frappe", "erpnext", "hrms"]
 _btc = "gdl_custom_app.utils.btc.apply_btc_rules_and_cost_centers"
 # GDL Project: BOQ rows on purchase documents (gdl_custom_app/gdl_project/procurement.py)
 _boq = "gdl_custom_app.gdl_project.procurement"
+# GDL Project: Cost Category on project cost rows, Project Budget warnings (gdl_project/cost_category.py, budget.py)
+_cc = "gdl_custom_app.gdl_project.cost_category"
+_budget_warning = "gdl_custom_app.gdl_project.budget.warn_purchase"
 doc_events = {
 	"Item": {"before_insert": "gdl_custom_app.utils.item_code.set_item_code"},
 	"Stock Entry": {
-		"before_validate": "gdl_custom_app.btc.receipts.prepare_stock_entry",
+		"before_validate": ["gdl_custom_app.btc.receipts.prepare_stock_entry", f"{_cc}.before_validate"],
 		"validate": [
 			_btc,
 			"gdl_custom_app.btc.receipts.validate_receipt",
 			"gdl_custom_app.btc.transfers.validate_transfer",
 			"gdl_custom_app.utils.fee.validate_fee",
 			"gdl_custom_app.btc.balance.set_row_balances",
+			f"{_cc}.validate",
 		],
 		"before_submit": "gdl_custom_app.btc.transfers.validate_availability",
 		"on_submit": [
@@ -342,11 +347,13 @@ doc_events = {
 	"Sales Order": {"validate": "gdl_custom_app.btc.receipts.validate_sales_order"},
 	"Payment Entry": {"before_validate": "gdl_custom_app.btc.receipts.set_btc_payment_amounts"},
 	"Purchase Receipt": {
+		"before_validate": f"{_cc}.before_validate",
 		"validate": [
 			"gdl_custom_app.btc.receipts.validate_purchase_receipt",
 			_btc,
 			"gdl_custom_app.gdl_budget.integration.validate_purchase_receipt",
 			f"{_boq}.validate",
+			f"{_cc}.validate",
 		],
 		"on_change": f"{_boq}.update_progress",
 		"on_submit": [
@@ -364,7 +371,14 @@ doc_events = {
 		"validate": "gdl_custom_app.gdl_hr.exit_interview.validate_exit_interview",
 		"on_update": "gdl_custom_app.gdl_hr.exit_interview.on_exit_interview_update",
 	},
-	"Task": {"validate": "gdl_custom_app.gdl_hr.separation.require_clearance_attachment"},
+	"Task": {
+		"validate": [
+			"gdl_custom_app.gdl_hr.separation.require_clearance_attachment",
+			"gdl_custom_app.gdl_project.tasks.validate",
+		],
+		"on_update": "gdl_custom_app.gdl_project.tasks.on_update",
+		"after_delete": "gdl_custom_app.gdl_project.tasks.after_delete",
+	},
 	"Full and Final Statement": {
 		"before_insert": "gdl_custom_app.gdl_hr.fnf.before_insert",
 		"before_validate": "gdl_custom_app.gdl_hr.fnf.before_validate",
@@ -372,11 +386,13 @@ doc_events = {
 		"before_submit": "gdl_custom_app.gdl_hr.fnf.before_submit",
 	},
 	"Purchase Order": {
-		"before_validate": f"{_boq}.before_validate",
+		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
 		"validate": [
 			"gdl_custom_app.overrides.purchase_order.validate",
 			"gdl_custom_app.btc.receipts.validate_purchase_order",
 			f"{_boq}.validate",
+			f"{_cc}.validate",
+			_budget_warning,
 		],
 		"before_submit": ["gdl_custom_app.gdl_budget.integration.check_purchase_order", f"{_boq}.before_submit"],
 		"before_update_after_submit": [
@@ -389,12 +405,16 @@ doc_events = {
 		"on_cancel": "gdl_custom_app.gdl_budget.integration.sync_purchase_order",
 	},
 	"Material Request": {
-		"before_validate": f"{_boq}.before_validate",
-		"validate": ["gdl_custom_app.gdl_budget.integration.validate_material_request", f"{_boq}.validate"],
+		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
+		"validate": [
+			"gdl_custom_app.gdl_budget.integration.validate_material_request",
+			f"{_boq}.validate",
+			f"{_cc}.validate",
+		],
 	},
 	"Purchase Invoice": {
-		"before_validate": f"{_boq}.before_validate",
-		"validate": f"{_boq}.validate",
+		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
+		"validate": [f"{_boq}.validate", f"{_cc}.validate", _budget_warning],
 		"before_submit": f"{_boq}.before_submit",
 		"on_submit": "gdl_custom_app.gdl_budget.integration.submit_purchase_invoice",
 		"on_cancel": "gdl_custom_app.gdl_budget.integration.cancel_purchase_invoice",
@@ -404,8 +424,18 @@ doc_events = {
 	"Project": {
 		"autoname": "gdl_custom_app.gdl_project.project.autoname",
 		"validate": "gdl_custom_app.gdl_project.project.validate",
+		"on_update": [
+			"gdl_custom_app.gdl_project.alerts.on_project_update",
+			"gdl_custom_app.gdl_project.alerts.notify_approvers",
+		],
+	},
+	**{
+		doctype: {"on_update": "gdl_custom_app.gdl_project.alerts.notify_approvers"}
+		for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision")
 	},
 	"Project Type": {"validate": "gdl_custom_app.gdl_project.project.validate_project_type"},
+	"Expense Claim": {"before_validate": f"{_cc}.before_validate", "validate": f"{_cc}.validate"},
+	"Journal Entry": {"before_validate": f"{_cc}.before_validate", "validate": f"{_cc}.validate"},
 }
 
 override_doctype_class = {
