@@ -18,5 +18,12 @@
  "ref_doctype": "Stock Ledger Entry",
  "report_name": "BTC Movement History",
  "report_type": "Script Report",
- "roles": []
+ "roles": [
+  {
+   "role": "BTC User"
+  },
+  {
+   "role": "BTC Manager"
+  }
+ ]
 }

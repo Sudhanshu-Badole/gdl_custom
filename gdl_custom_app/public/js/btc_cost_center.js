@@ -15,6 +15,7 @@ if (!frappe.gdl_btc_cost_center) {
 				parent_doctype: frm.doc.doctype,
 				purpose: frm.doc.purpose,
 				row: {
+					item_code: row.item_code,
 					zone: row.zone,
 					to_zone: row.to_zone,
 					s_warehouse: row.s_warehouse,

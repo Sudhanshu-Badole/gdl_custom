@@ -96,20 +96,6 @@
    "depends_on": null,
    "link_filters": "[[\"Internal Zone\",\"is_active\",\"=\",1]]",
    "description": "Required when the order contains the BTC item."
-  },
-  {
-   "doctype": "Custom Field",
-   "dt": "Purchase Order",
-   "module": null,
-   "owner": "Administrator",
-   "name": "Purchase Order-custom_reporting_bucket",
-   "fieldname": "custom_reporting_bucket",
-   "fieldtype": "Select",
-   "label": "Reporting Bucket",
-   "insert_after": "custom_zone",
-   "depends_on": null,
-   "options": "\nCash Mgmt\nTactical Trade \u2013 Puts\nYield Generation \u2013 Call",
-   "description": "Required when the order contains the BTC item."
   }
  ],
  "custom_perms": [],

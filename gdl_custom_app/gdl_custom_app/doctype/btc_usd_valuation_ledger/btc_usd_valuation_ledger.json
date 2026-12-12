@@ -257,7 +257,7 @@
   {
    "fieldname": "btn_exchange_rate",
    "fieldtype": "Float",
-   "label": "BTN Exchange Rate (USD\u2192BTN)",
+   "label": "BTN Exchange Rate (USD→BTN)",
    "precision": "9",
    "read_only": 1
   },
@@ -301,6 +301,20 @@
    "report": 1,
    "export": 1,
    "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "BTC Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "BTC User"
   }
  ],
  "row_format": "Dynamic",

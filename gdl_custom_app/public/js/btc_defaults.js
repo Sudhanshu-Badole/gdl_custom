@@ -133,7 +133,7 @@
 		const d = await get_defaults();
 		if (!d || !d.item) return;
 		const has_btc = (frm.doc.items || []).some((r) => r.item_code === d.item);
-		const fields = frm.doctype === "Purchase Order" ? ["custom_zone", "custom_reporting_bucket"] : ["custom_reporting_bucket"];
+		const fields = frm.doctype === "Purchase Order" ? ["custom_zone", "reporting_bucket"] : ["reporting_bucket"];
 		fields.forEach((field) => frm.toggle_reqd(field, has_btc));
 	};
 	for (const doctype of ["Purchase Order", "Sales Order"]) {

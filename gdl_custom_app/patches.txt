@@ -1,4 +1,5 @@
 [pre_model_sync]
+gdl_custom_app.patches.v1_0.btc_roles_setup
 # Patches added in this section will be executed before doctypes are migrated
 # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
 
@@ -21,3 +22,8 @@ gdl_custom_app.patches.v1_0.project_setup
 gdl_custom_app.patches.v1_0.project_setup_phase2
 gdl_custom_app.patches.v1_0.project_setup_phase3
 gdl_custom_app.patches.v1_0.project_dashboard_field
+gdl_custom_app.patches.v1_0.cost_center_transfer_setup
+gdl_custom_app.patches.v1_0.stock_access_setup
+gdl_custom_app.patches.v1_0.btc_partner_dimension
+gdl_custom_app.patches.v1_0.reporting_bucket_dimension
+gdl_custom_app.patches.v1_0.btc_entry_type_setup

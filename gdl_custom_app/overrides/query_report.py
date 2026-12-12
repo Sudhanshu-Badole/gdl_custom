@@ -8,6 +8,11 @@ columns are given precision 8. Other reports and results without BTC are returne
 import frappe
 from frappe.desk.query_report import run as core_run
 
+from gdl_custom_app.utils.btc_access import hide_btc_rows
+
+# standard stock reports that list items: BTC rows are only for users with a BTC role
+BTC_HIDDEN_REPORTS = ("Stock Ledger", "Stock Balance", "Stock Projected Qty", "Stock Ageing", "Item Shortage Report")
+
 BTC_QTY_PRECISION = 8
 STOCK_LEDGER_QTY_COLUMNS = ("actual_qty", "in_qty", "out_qty", "qty_after_transaction")
 
@@ -38,6 +43,8 @@ def run(
 	)
 	if report_name == "Stock Ledger":
 		set_btc_qty_precision(result)
+	if report_name in BTC_HIDDEN_REPORTS:
+		hide_btc_rows(result)
 	return result
 
 

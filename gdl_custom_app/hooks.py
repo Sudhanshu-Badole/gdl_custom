@@ -52,6 +52,9 @@ doctype_js = {
 		"public/js/btc_defaults.js",
 		"public/js/btc_balance.js",
 		"public/js/btc_fee_links.js",
+		"public/js/gdl_stock_access.js",
+		"public/js/btc_partner.js",
+		"public/js/btc_stock_entry_template.js",
 	],
 	"Sales Invoice": "public/js/btc_cost_center.js",
 	"Delivery Note": ["public/js/btc_cost_center.js", "public/js/btc_balance.js", "public/js/btc_defaults.js"],
@@ -177,12 +180,35 @@ scheduler_events = {
 }
 
 permission_query_conditions = {
+	"Stock Entry": [
+		"gdl_custom_app.utils.stock_access.get_permission_query_conditions",
+		"gdl_custom_app.utils.btc_access.stock_entry_conditions",
+	],
+	"Stock Reconciliation": "gdl_custom_app.utils.btc_access.stock_reconciliation_conditions",
+	"Delivery Note": "gdl_custom_app.utils.btc_access.delivery_note_conditions",
+	"Sales Order": "gdl_custom_app.utils.btc_access.sales_order_conditions",
+	"Sales Invoice": "gdl_custom_app.utils.btc_access.sales_invoice_conditions",
+	"Purchase Order": "gdl_custom_app.utils.btc_access.purchase_order_conditions",
+	"Purchase Receipt": "gdl_custom_app.utils.btc_access.purchase_receipt_conditions",
+	"Purchase Invoice": "gdl_custom_app.utils.btc_access.purchase_invoice_conditions",
+	"Stock Ledger Entry": "gdl_custom_app.utils.btc_access.stock_ledger_entry_conditions",
 	"Separation Request": "gdl_custom_app.gdl_hr.doctype.separation_request.separation_request.get_permission_query_conditions",
 	"Exit Interview Response": "gdl_custom_app.gdl_hr.doctype.exit_interview_response.exit_interview_response.get_permission_query_conditions",
 	"Employee Nomination": "gdl_custom_app.gdl_hr.doctype.employee_nomination.employee_nomination.get_permission_query_conditions",
 }
 
 has_permission = {
+	"Stock Entry": [
+		"gdl_custom_app.utils.stock_access.has_permission",
+		"gdl_custom_app.utils.btc_access.has_permission",
+	],
+	"Stock Reconciliation": "gdl_custom_app.utils.btc_access.has_permission",
+	"Delivery Note": "gdl_custom_app.utils.btc_access.has_permission",
+	"Sales Order": "gdl_custom_app.utils.btc_access.has_permission",
+	"Sales Invoice": "gdl_custom_app.utils.btc_access.has_permission",
+	"Purchase Order": "gdl_custom_app.utils.btc_access.has_permission",
+	"Purchase Receipt": "gdl_custom_app.utils.btc_access.has_permission",
+	"Purchase Invoice": "gdl_custom_app.utils.btc_access.has_permission",
 	"Separation Request": "gdl_custom_app.gdl_hr.doctype.separation_request.separation_request.has_permission",
 	"Exit Interview Response": "gdl_custom_app.gdl_hr.doctype.exit_interview_response.exit_interview_response.has_permission",
 	"Employee Nomination": "gdl_custom_app.gdl_hr.doctype.employee_nomination.employee_nomination.has_permission",
@@ -320,7 +346,12 @@ doc_events = {
 		"validate": [
 			_btc,
 			"gdl_custom_app.btc.receipts.validate_receipt",
+			"gdl_custom_app.btc.entry_types.validate_entry_type",
 			"gdl_custom_app.btc.transfers.validate_transfer",
+			"gdl_custom_app.utils.cost_center_transfer.validate_warehouse_cost_centers",
+			"gdl_custom_app.btc.partners.validate",
+			"gdl_custom_app.utils.stock_access.validate",
+			"gdl_custom_app.utils.stock_access.default_row_cost_center",
 			"gdl_custom_app.utils.fee.validate_fee",
 			"gdl_custom_app.btc.balance.set_row_balances",
 			f"{_cc}.validate",
@@ -345,6 +376,12 @@ doc_events = {
 		"on_cancel": "gdl_custom_app.btc.receipts.reverse_usd_ledger",
 	},
 	"Sales Order": {"validate": "gdl_custom_app.btc.receipts.validate_sales_order"},
+	"Asset Movement": {
+		"validate": "gdl_custom_app.utils.asset_cost_center.validate",
+		"on_submit": "gdl_custom_app.utils.asset_cost_center.on_submit",
+		"before_cancel": "gdl_custom_app.utils.asset_cost_center.before_cancel",
+		"on_cancel": "gdl_custom_app.utils.asset_cost_center.on_cancel",
+	},
 	"Payment Entry": {"before_validate": "gdl_custom_app.btc.receipts.set_btc_payment_amounts"},
 	"Purchase Receipt": {
 		"before_validate": f"{_cc}.before_validate",

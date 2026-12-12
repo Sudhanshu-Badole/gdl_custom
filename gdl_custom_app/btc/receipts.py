@@ -35,6 +35,15 @@ def is_btc_row(settings, row):
 	return bool(settings.enable_btc_rules and settings.btc_item and row.item_code == settings.btc_item)
 
 
+def get_revenue_account(entry_type, settings=None):
+	"""Revenue account of a BTC receipt type: the one on the Stock Entry Type, else the GDL Setting income account
+	for that type (kept so setups made before the type carried its own keep working)."""
+	settings = settings or get_settings()
+	return frappe.get_cached_value("Stock Entry Type", entry_type, "custom_revenue_account") or settings.get(
+		RECEIPT_TYPES[entry_type]
+	)
+
+
 def prepare_stock_entry(doc, method=None):
 	"""before_validate: default the BTC warehouse; for BTC receipt types also derive
 	the BTN rate and income account."""
@@ -51,11 +60,14 @@ def prepare_stock_entry(doc, method=None):
 	rate = get_usd_rate(doc.posting_date, "for_buying", doc.company)
 	doc.custom_usd_btn_rate = rate
 
-	account = settings.get(RECEIPT_TYPES[doc.stock_entry_type])
+	account = get_revenue_account(doc.stock_entry_type, settings)
 	if not account:
 		frappe.throw(
-			_("Set the income account for {0} receipts in GDL Setting.").format(doc.stock_entry_type)
+			_("Set the Revenue Account on Stock Entry Type {0} (or its income account in GDL Setting).").format(
+				doc.stock_entry_type
+			)
 		)
+	doc.custom_revenue_account = account
 
 	for row in doc.items:
 		if not is_btc_row(settings, row):
@@ -256,11 +268,11 @@ def validate_purchase_order(doc, method=None):
 	doc.custom_is_btc = 1 if has_btc else 0
 	if not has_btc:
 		doc.custom_zone = None
-		doc.custom_reporting_bucket = None
+		doc.reporting_bucket = None
 		return
 	if not doc.custom_zone:
 		frappe.throw(_("Zone is mandatory for a BTC Purchase Order."))
-	if not doc.custom_reporting_bucket:
+	if not doc.reporting_bucket:
 		frappe.throw(_("Reporting Bucket is mandatory for a BTC Purchase Order."))
 	if not frappe.get_cached_value("Internal Zone", doc.custom_zone, "is_active"):
 		frappe.throw(_("Zone {0} is inactive.").format(doc.custom_zone))
@@ -338,11 +350,11 @@ def validate_sales_order(doc, method=None):
 	rows = [r for r in doc.items if is_btc_row(settings, r)]
 	doc.custom_is_btc = 1 if rows else 0
 	if not rows:
-		doc.custom_reporting_bucket = None
+		doc.reporting_bucket = None
 		return
 	if doc.currency != "USD":
 		frappe.throw(_("A BTC Sales Order must be in USD."))
-	if not doc.custom_reporting_bucket:
+	if not doc.reporting_bucket:
 		frappe.throw(_("Reporting Bucket is mandatory for a BTC Sales Order."))
 	# The zone and wallet are chosen on the Delivery Note; the cost center follows the delivery row's zone.
 	for row in rows:

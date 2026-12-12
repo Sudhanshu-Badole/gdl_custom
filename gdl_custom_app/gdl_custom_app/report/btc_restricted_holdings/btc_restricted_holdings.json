@@ -18,5 +18,12 @@
  "ref_doctype": "BTC Restriction",
  "report_name": "BTC Restricted Holdings",
  "report_type": "Script Report",
- "roles": []
+ "roles": [
+  {
+   "role": "BTC User"
+  },
+  {
+   "role": "BTC Manager"
+  }
+ ]
 }

@@ -286,7 +286,7 @@ class TestPurchase(BTCPhase1Base):
 		po = frappe.new_doc("Purchase Order")
 		po.update({"supplier": self._supplier(), "company": u.COMPANY, "transaction_date": u.D1, "schedule_date": u.D2,
 			"currency": "USD", "conversion_rate": 90, "buying_price_list": "Standard Buying", "price_list_currency": "USD",
-			"plc_conversion_rate": 90, "custom_zone": u.ZONE_A, "custom_reporting_bucket": "Cash Mgmt", **kw})
+			"plc_conversion_rate": 90, "custom_zone": u.ZONE_A, "reporting_bucket": "Cash Management", **kw})
 		po.append("items", {"item_code": u.ITEM, "qty": qty, "rate": rate, "schedule_date": u.D2, "warehouse": u.WAREHOUSE})
 		po.insert()
 		return po
@@ -321,7 +321,7 @@ class TestPurchase(BTCPhase1Base):
 
 	def test_b11_po_requires_bucket(self):
 		with self.assertRaises(frappe.ValidationError):
-			self._po(custom_reporting_bucket=None)
+			self._po(reporting_bucket=None)
 
 	def test_non_btc_po_unaffected(self):
 		item = frappe.db.get_value("Item", {"is_stock_item": 1, "name": ["!=", u.ITEM]}, "name")

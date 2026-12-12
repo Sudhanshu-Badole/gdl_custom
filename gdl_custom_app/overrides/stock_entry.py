@@ -16,12 +16,15 @@ from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
 from frappe import _
 from frappe.utils import flt
 
+from gdl_custom_app.utils.cost_center_transfer import get_cost_center_gl_entries
+
 
 class CustomStockEntry(StockEntry):
 	def get_gl_entries(self, inventory_account_map):
 		gl_entries = super().get_gl_entries(inventory_account_map)
 		if self.get("custom_fee_charge_for"):
 			gl_entries.extend(self.get_fee_gain_loss_gl_entries())
+		gl_entries.extend(get_cost_center_gl_entries(self, inventory_account_map))
 		return gl_entries
 
 	def get_fee_gain_loss_gl_entries(self):

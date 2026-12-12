@@ -15,6 +15,8 @@
   "fee_section",
   "fee_expense_account",
   "disposal_gain_loss_account",
+  "cost_center_section",
+  "move_asset_balances_on_transfer",
   "usd_valuation_section",
   "mining_income_account",
   "premium_income_account",
@@ -80,6 +82,18 @@
    "options": "Account"
   },
   {
+   "fieldname": "cost_center_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Center Transfers"
+  },
+  {
+   "default": "0",
+   "description": "On an Asset Movement (Transfer), also post a Journal Entry that moves the asset's cost and accumulated depreciation from its old cost center to the new one.",
+   "fieldname": "move_asset_balances_on_transfer",
+   "fieldtype": "Check",
+   "label": "Move Asset Balances on Transfer"
+  },
+  {
    "fieldname": "usd_valuation_section",
    "fieldtype": "Section Break",
    "label": "BTC Receipt Accounting & USD Valuation"
@@ -139,6 +153,15 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "BTC Manager"
+  },
+  {
+   "read": 1,
+   "role": "BTC User"
   }
  ],
  "row_format": "Dynamic",

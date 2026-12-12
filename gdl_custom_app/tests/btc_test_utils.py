@@ -83,11 +83,22 @@ def set_settings(**values):
 	frappe.clear_document_cache("GDL Setting", "GDL Setting")
 
 
+def make_partner(name="BTC Test Partner"):
+	"""A supplier with Alias BTC: the Partner a Premium Received must name."""
+	existing = frappe.db.get_value("Supplier", {"supplier_name": name})
+	if existing:
+		return existing
+	return frappe.get_doc({"doctype": "Supplier", "supplier_name": name, "supplier_group": "All Supplier Groups",
+		"alias": "BTC"}).insert(ignore_permissions=True).name
+
+
 def make_receipt(entry_type="Mining", qty=0.5, usd_rate=50000, zone=ZONE_A, wallet=WALLET_A,
 		date=D1, time="10:00:00", submit=True, rows=None, **row_extra):
 	se = frappe.new_doc("Stock Entry")
 	se.update({"stock_entry_type": entry_type, "purpose": "Material Receipt", "company": COMPANY,
 		"posting_date": date, "posting_time": time, "set_posting_time": 1, "business_line": BUSINESS_LINE})
+	if "Premium" in entry_type and "to_partner" not in row_extra:
+		row_extra["to_partner"] = make_partner()
 	for r in rows or [{"qty": qty, "to_zone": zone, "to_wallet": wallet}]:
 		se.append("items", {"item_code": ITEM, "t_warehouse": WAREHOUSE, "uom": "BTC",
 			"stock_uom": "BTC", "conversion_factor": 1, "business_line": BUSINESS_LINE, "custom_usd_rate": usd_rate, **row_extra, **r})
@@ -112,7 +123,7 @@ def make_issue(qty, zone=ZONE_A, wallet=WALLET_A, date=D3, time="10:00:00", subm
 def make_transfer(qty, from_zone=ZONE_A, from_wallet=WALLET_A, to_zone=ZONE_A, to_wallet=WALLET_B,
 		date=D4, time="10:00:00", submit=True, fee_qty=0, fee_rate=0, status=None, expiry=None):
 	se = frappe.new_doc("Stock Entry")
-	se.update({"stock_entry_type": "Material Transfer", "purpose": "Material Transfer", "company": COMPANY,
+	se.update({"stock_entry_type": "BTC Material Transfer", "purpose": "Material Transfer", "company": COMPANY,
 		"posting_date": date, "posting_time": time, "set_posting_time": 1, "business_line": BUSINESS_LINE})
 	se.append("items", {"item_code": ITEM, "s_warehouse": WAREHOUSE, "t_warehouse": WAREHOUSE, "qty": qty,
 		"uom": "BTC", "stock_uom": "BTC", "conversion_factor": 1, "business_line": BUSINESS_LINE, "zone": from_zone, "wallet": from_wallet,
@@ -160,12 +171,12 @@ def make_customer():
 	return CUSTOMER
 
 
-def make_sales_order(qty=1, rate=60000, bucket="Cash Mgmt", date=D1, submit=True, rate_btn=91):
+def make_sales_order(qty=1, rate=60000, bucket="Cash Management", date=D1, submit=True, rate_btn=91):
 	so = frappe.new_doc("Sales Order")
 	so.update({"customer": make_customer(), "company": COMPANY, "transaction_date": date, "delivery_date": D4,
 		"currency": "USD", "conversion_rate": rate_btn, "selling_price_list": "Standard Selling",
 		"price_list_currency": "USD", "plc_conversion_rate": rate_btn,
-		"custom_reporting_bucket": bucket, "business_line": BUSINESS_LINE})
+		"reporting_bucket": bucket, "business_line": BUSINESS_LINE})
 	so.append("items", {"item_code": ITEM, "qty": qty, "rate": rate, "delivery_date": D4, "warehouse": WAREHOUSE,
 		"business_line": BUSINESS_LINE})
 	so.insert()

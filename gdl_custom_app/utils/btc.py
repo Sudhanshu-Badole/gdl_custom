@@ -107,7 +107,10 @@ def _row_context(parent_doctype, purpose, row):
 		else:
 			return None
 
-		follows_target = kind in ("in", "transfer")
+		# BTC transfers follow the target Zone; any other transfer stays on the cost center it leaves from (the
+		# value moves to the target's cost center through utils/cost_center_transfer.py), which also keeps the row
+		# inside a source-restricted user's cost center permission.
+		follows_target = kind == "in" or (kind == "transfer" and _is_btc_item(row.get("item_code")))
 		return {
 			"kind": kind,
 			"warehouses": [w for w in (source, target) if w],
@@ -127,6 +130,11 @@ def _row_context(parent_doctype, purpose, row):
 		"cc_zone": row.get("zone"),
 		"cc_warehouse": warehouse,
 	}
+
+
+def _is_btc_item(item_code):
+	settings = frappe.get_cached_doc("GDL Setting")
+	return bool(settings.enable_btc_rules and settings.btc_item and item_code == settings.btc_item)
 
 
 BTC_QTY_DECIMALS = 8  # 1 satoshi

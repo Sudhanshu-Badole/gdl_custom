@@ -18,5 +18,12 @@
  "ref_doctype": "BTC USD Valuation Ledger",
  "report_name": "BTC Disposal Gain Loss",
  "report_type": "Script Report",
- "roles": []
+ "roles": [
+  {
+   "role": "BTC User"
+  },
+  {
+   "role": "BTC Manager"
+  }
+ ]
 }
