@@ -62,11 +62,10 @@ STAGE_FIELD = "custom_project_stage"
 # Projects HRMS creates for onboarding / separation have no GDL Project Type: no transition is offered to them.
 GDL_ONLY = "doc.custom_is_gdl_project"
 
+# A project is created straight in Planning: one person creates it and the budget / BOQ approvals follow, so it has no
+# draft / propose / approve steps (agreed 2026-12-09).
 # (state, edit role, style)
 PROJECT_STATES = (
-	("Draft", PREPARER, "Warning"),
-	("Proposed", APPROVER, "Primary"),
-	("Approved", PREPARER, "Success"),
 	("Planning", PREPARER, "Info"),
 	("In Progress", PREPARER, "Primary"),
 	("On Hold", APPROVER, "Warning"),
@@ -76,10 +75,6 @@ PROJECT_STATES = (
 )
 # (state, action, next state, role, extra condition)
 PROJECT_TRANSITIONS = (
-	("Draft", "Propose", "Proposed", PREPARER, None),
-	("Proposed", "Approve", "Approved", APPROVER, None),
-	("Proposed", "Return to Draft", "Draft", APPROVER, None),
-	("Approved", "Start Planning", "Planning", PREPARER, None),
 	("Planning", "Start Execution", "In Progress", APPROVER, None),
 	("Planning", "Put On Hold", "On Hold", APPROVER, None),
 	("In Progress", "Put On Hold", "On Hold", APPROVER, None),
@@ -90,7 +85,7 @@ PROJECT_TRANSITIONS = (
 	("Completed", "Close", "Closed", APPROVER, None),
 ) + tuple(
 	(state, "Cancel Project", "Cancelled", APPROVER, None)
-	for state in ("Draft", "Proposed", "Approved", "Planning", "In Progress", "On Hold")
+	for state in ("Planning", "In Progress", "On Hold")
 )
 
 # ---- BOQ approval: Preparation -> Budget Validation -> Approval ------------------------------------------------
@@ -291,14 +286,14 @@ def project_fields():
 		},
 		{
 			"fieldname": "custom_schedule_section",
-			"label": "Approved Schedule",
+			"label": "Baseline Schedule",
 			"fieldtype": "Section Break",
 			"insert_after": "custom_cancellation_reason",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
 			"fieldname": "custom_baseline_start_date",
-			"label": "Approved Start Date",
+			"label": "Baseline Start Date",
 			"fieldtype": "Date",
 			"insert_after": "custom_schedule_section",
 			"read_only": 1,
@@ -319,7 +314,7 @@ def project_fields():
 		},
 		{
 			"fieldname": "custom_baseline_end_date",
-			"label": "Approved End Date",
+			"label": "Baseline End Date",
 			"fieldtype": "Date",
 			"insert_after": "custom_schedule_column",
 			"read_only": 1,
@@ -340,7 +335,7 @@ def project_fields():
 			"insert_after": "custom_completion_date",
 			"no_copy": 1,
 			"depends_on": "eval:doc.custom_baseline_start_date || doc.custom_baseline_end_date",
-			"description": "Required when the expected start or end date changes after approval. Logged below.",
+			"description": "Required when the expected start or end date changes after execution has started. Logged below.",
 		},
 		{
 			"fieldname": "custom_revisions_section",
@@ -540,6 +535,48 @@ def task_fields():
 
 def custom_fields():
 	fields = {
+		# the standard Project Template (type + tasks) also carries the GDL defaults a new project starts with
+		"Project Template": [
+			{
+				"fieldname": "custom_defaults_section",
+				"label": "GDL Project Defaults",
+				"fieldtype": "Section Break",
+				"insert_after": "disabled",
+			},
+			{
+				"fieldname": "custom_priority",
+				"label": "Priority",
+				"fieldtype": "Select",
+				"options": PRIORITIES,
+				"insert_after": "custom_defaults_section",
+			},
+			{
+				"fieldname": "custom_cost_center",
+				"label": "Cost Center",
+				"fieldtype": "Link",
+				"options": "Cost Center",
+				"insert_after": "custom_priority",
+			},
+			{
+				"fieldname": "custom_defaults_column",
+				"fieldtype": "Column Break",
+				"insert_after": "custom_cost_center",
+			},
+			{
+				"fieldname": "custom_cwip_account",
+				"label": "CWIP Account",
+				"fieldtype": "Link",
+				"options": "Account",
+				"insert_after": "custom_defaults_column",
+			},
+			{
+				"fieldname": "custom_default_duration",
+				"label": "Planned Duration (Days)",
+				"fieldtype": "Int",
+				"insert_after": "custom_cwip_account",
+				"description": "Fills the Expected End Date from the Expected Start Date when it is left empty.",
+			},
+		],
 		"Project Type": [
 			{
 				"fieldname": "custom_type_code",

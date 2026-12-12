@@ -19,10 +19,10 @@ from frappe.utils import add_days, cint, date_diff, flt, get_datetime, getdate, 
 from gdl_custom_app.gdl_project import budget, tasks
 from gdl_custom_app.gdl_project.budget import get_setting
 
-LIVE_STAGES = ("Approved", "Planning", "In Progress", "On Hold")
+LIVE_STAGES = ("Planning", "In Progress", "On Hold")
 PROGRESS_STAGES = ("Planning", "In Progress", "On Hold")
 APPROVAL_DOCTYPES = ("Project", "Project BOQ", "Project Budget", "Project Budget Revision", "Project Capitalization")
-NOTIFY_ON_STAGES = ("Approved", "In Progress", "On Hold", "Completed", "Closed", "Cancelled")
+NOTIFY_ON_STAGES = ("In Progress", "On Hold", "Completed", "Closed", "Cancelled")
 
 
 def project_manager(project):
@@ -121,7 +121,6 @@ def on_project_update(doc, method=None):
 
 # workflow state -> it waits for an approver's decision
 APPROVAL_STATES = {
-	"Project": ("Proposed",),
 	"Project BOQ": ("Pending Budget Validation", "Pending Approval"),
 	"Project Budget": ("Pending Approval",),
 	"Project Budget Revision": ("Pending Approval",),

@@ -459,6 +459,7 @@ doc_events = {
 	},
 	# GDL Project: Project ID GDL_XX_YY_zzzz and the lifecycle stage rules (gdl_custom_app/gdl_project/project.py)
 	"Project": {
+		"before_insert": "gdl_custom_app.gdl_project.project.before_insert",
 		"autoname": "gdl_custom_app.gdl_project.project.autoname",
 		"validate": "gdl_custom_app.gdl_project.project.validate",
 		"on_update": [

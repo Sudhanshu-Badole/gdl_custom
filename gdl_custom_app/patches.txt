@@ -27,3 +27,4 @@ gdl_custom_app.patches.v1_0.stock_access_setup
 gdl_custom_app.patches.v1_0.btc_partner_dimension
 gdl_custom_app.patches.v1_0.reporting_bucket_dimension
 gdl_custom_app.patches.v1_0.btc_entry_type_setup
+gdl_custom_app.patches.v1_0.project_creation_workflow

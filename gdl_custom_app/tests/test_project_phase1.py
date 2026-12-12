@@ -105,7 +105,7 @@ class ProjectBase(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 
 	def approved_project(self, **extra):
-		return act(self.make_project(**extra), "Propose", "Approve")
+		return self.make_project(**extra)
 
 	def make_boq(self, project, segregation="Civil", lines=None):
 		lines = lines or [(self.bush, "Square Meter", 100, 1), (self.excav, "Cubic Meter", 200, 3)]
@@ -131,7 +131,7 @@ class TestProjectMaster(ProjectBase):
 		self.assertRegex(first.name, rf"^GDL_01_{yy}_\d{{4}}$")
 		self.assertEqual(int(second.name[-4:]), int(first.name[-4:]) + 1)
 		self.assertTrue(first.custom_is_gdl_project)
-		self.assertEqual(first.custom_project_stage, "Draft")
+		self.assertEqual(first.custom_project_stage, "Planning")
 
 		dochula = self.make_project(project_type="Dochula")
 		self.assertTrue(dochula.name.startswith(f"GDL_03_{yy}_"))
@@ -165,18 +165,14 @@ class TestProjectMaster(ProjectBase):
 
 class TestProjectLifecycle(ProjectBase):
 	def test_full_lifecycle(self):
-		project = self.make_project(custom_project_manager=None)
-		with self.assertRaises(frappe.ValidationError):  # manager missing
-			act(project, "Propose")
-		project.reload()
-		project.custom_project_manager = "Administrator"
-		project.save()
+		with self.assertRaises(frappe.ValidationError):  # manager missing: required from the moment it is created
+			self.make_project(custom_project_manager=None)
+		project = self.make_project()
+		self.assertEqual((project.custom_project_stage, project.status), ("Planning", "Open"))
+		self.assertFalse(project.custom_baseline_end_date)  # baselined when execution starts
 
-		project = act(project, "Propose", "Approve")
-		self.assertEqual(project.status, "Open")
+		project = act(project, "Start Execution")
 		self.assertEqual(str(project.custom_baseline_end_date), "2027-06-30")
-
-		project = act(project, "Start Planning", "Start Execution")
 		self.assertEqual(project.custom_project_stage, "In Progress")
 		self.assertEqual(str(project.custom_execution_start_date), nowdate())
 
@@ -210,20 +206,24 @@ class TestProjectLifecycle(ProjectBase):
 		self.assertEqual(project.status, "Open")
 
 	def test_resume_returns_to_planning(self):
-		project = act(self.approved_project(), "Start Planning")
+		project = self.approved_project()
 		project.custom_hold_reason = "Site access"
 		project.custom_expected_resumption_date = add_days(nowdate(), 10)
 		project.save()
 		project = act(project, "Put On Hold", "Resume Planning")
 		self.assertEqual(project.custom_project_stage, "Planning")
 
-	def test_schedule_revision_after_approval(self):
+	def test_new_project_has_no_draft_or_approval_steps(self):
+		project = self.make_project()
+		self.assertEqual([t.action for t in get_transitions(project)], ["Start Execution", "Put On Hold", "Cancel Project"])
+
+	def test_schedule_revision_after_execution_starts(self):
 		draft = self.make_project()
 		draft.expected_end_date = "2027-07-31"
-		draft.save()  # before approval: no reason, no log
+		draft.save()  # while planning: no reason, no log
 		self.assertFalse(draft.custom_schedule_revisions)
 
-		project = act(draft, "Propose", "Approve")
+		project = act(draft, "Start Execution")
 		project.expected_end_date = "2027-09-30"
 		with self.assertRaises(frappe.ValidationError):
 			project.save()
@@ -236,6 +236,47 @@ class TestProjectLifecycle(ProjectBase):
 		self.assertEqual(rev.reason, "Monsoon delay")
 		self.assertFalse(project.custom_schedule_change_reason)
 		self.assertEqual(str(project.custom_baseline_end_date), "2027-07-31")
+
+
+class TestProjectTemplate(ProjectBase):
+	def test_template_fills_defaults_and_tasks(self):
+		task = frappe.get_doc({"doctype": "Task", "subject": "PRJTEST Mobilise", "is_template": 1}).insert(
+			ignore_permissions=True
+		)
+		tpl = frappe.get_doc(
+			{
+				"doctype": "Project Template",
+				"name": f"PRJTEST tpl {frappe.generate_hash(length=5)}",
+				"project_type": GDL_TYPE,
+				"custom_priority": "Critical",
+				"custom_cwip_account": self.cwip,
+				"custom_default_duration": 30,
+				"tasks": [{"task": task.name, "subject": "Mobilise"}],
+			}
+		).insert(ignore_permissions=True)
+		holidays = frappe.get_doc(
+			{
+				"doctype": "Holiday List",
+				"holiday_list_name": f"PRJTEST hl {frappe.generate_hash(length=5)}",
+				"from_date": "2026-01-01",
+				"to_date": "2027-12-31",
+			}
+		).insert(ignore_permissions=True)
+		project = frappe.get_doc(
+			{
+				"doctype": "Project",
+				"project_name": f"PRJTEST {frappe.generate_hash(length=6)}",
+				"project_template": tpl.name,
+				"holiday_list": holidays.name,
+				"company": COMPANY,
+				"custom_project_manager": "Administrator",
+				"expected_start_date": "2026-12-01",
+			}
+		).insert(ignore_permissions=True)
+		self.assertRegex(project.name, r"^GDL_01_\d{2}_\d{4}$")  # the type came from the template
+		self.assertEqual((project.priority, project.custom_cwip_account), ("Critical", self.cwip))
+		self.assertEqual(str(project.expected_end_date), "2026-12-30")
+		self.assertEqual(frappe.db.count("Task", {"project": project.name}), 1)
 
 
 class TestBOQ(ProjectBase):
@@ -352,7 +393,7 @@ class TestBOQProcurement(ProjectBase):
 			po.insert()
 
 	def test_no_new_orders_on_hold(self):
-		project = act(self.approved_project(), "Start Planning")
+		project = self.approved_project()
 		doc = self.approved_boq(project.name)
 		project.reload()
 		project.custom_hold_reason = "Audit"

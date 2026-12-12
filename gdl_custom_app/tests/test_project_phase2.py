@@ -61,7 +61,7 @@ class Phase2Base(ProjectBase):
 	def live_project(self, **extra):
 		extra.setdefault("expected_start_date", add_days(TODAY, -60))
 		extra.setdefault("expected_end_date", add_days(TODAY, 120))
-		return act(self.approved_project(**extra), "Start Planning")
+		return self.approved_project(**extra)
 
 	def make_task(self, project, **extra):
 		return frappe.get_doc(
@@ -359,7 +359,7 @@ class TestAlerts(Phase2Base):
 		)
 
 	def test_stage_change_notifies_manager(self):
-		project = self.approved_project()
+		project = act(self.approved_project(), "Start Execution")
 		self.assertIn("Administrator", self.alerts_for("Project", project.name))
 
 	def test_approvers_told_when_approval_needed(self):

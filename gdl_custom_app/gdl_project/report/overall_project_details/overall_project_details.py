@@ -59,7 +59,7 @@ def data(project):
 		_("Schedule"),
 		[
 			(_("Expected Start / End"), f"{date(p.expected_start_date)} - {date(p.expected_end_date)}"),
-			(_("Approved (Baseline) Start / End"), f"{date(p.get('custom_baseline_start_date'))} - {date(baseline_end)}"),
+			(_("Baseline Start / End"), f"{date(p.get('custom_baseline_start_date'))} - {date(baseline_end)}"),
 			(_("Execution Started On"), date(p.get("custom_execution_start_date"))),
 			(_("Completed On"), date(p.get("custom_completion_date"))),
 			(

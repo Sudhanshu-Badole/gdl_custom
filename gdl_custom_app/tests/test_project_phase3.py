@@ -24,7 +24,7 @@ class CapitalizationBase(ProjectBase):
 		self.equipment = make_item("PRJTEST-EQUIPMENT", "Nos", GROUP, is_fixed_asset=1, asset_category=EQUIPMENT)
 
 	def executed_project(self):
-		return act(self.approved_project(custom_site_location=LOCATION), "Start Planning", "Start Execution")
+		return act(self.approved_project(custom_site_location=LOCATION), "Start Execution")
 
 	def approved_boq_of(self, project, segregation="Civil"):
 		return act(
@@ -110,6 +110,7 @@ class TestCapitalization(CapitalizationBase):
 
 		rows = project_asset_register.execute({"project": project})[1]
 		self.assertEqual([(r["asset"], r["asset_value"], r["location"]) for r in rows], [(asset.name, 700, LOCATION)])
+		self.assertEqual(rows[0]["value_after_depreciation"], 700)  # nothing depreciated yet
 
 		doc.reload()
 		doc.cancel()
@@ -143,7 +144,7 @@ class TestCapitalization(CapitalizationBase):
 		self.assertEqual(frappe.db.get_value("Project BOQ", boq.name, "capitalized_amount"), 640)
 
 	def test_project_must_be_executed(self):
-		project = act(self.approved_project(custom_site_location=LOCATION), "Start Planning")
+		project = self.approved_project(custom_site_location=LOCATION)
 		boq = self.approved_boq_of(project.name)
 		self.bill(boq.name)
 		doc = self.new_capitalization(project.name, boq.name, self.building)

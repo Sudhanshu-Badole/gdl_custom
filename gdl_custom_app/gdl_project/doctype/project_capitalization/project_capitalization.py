@@ -45,7 +45,7 @@ class ProjectCapitalization(Document):
 		if stage.custom_project_stage not in ALLOWED_STAGES:
 			frappe.throw(
 				_("Assets are capitalized once the work is executed: project {0} is {1}.").format(
-					frappe.bold(self.project), _(stage.custom_project_stage or "Draft")
+					frappe.bold(self.project), _(stage.custom_project_stage or "Planning")
 				)
 			)
 		boq = frappe.db.get_value("Project BOQ", self.project_boq, ["project", "docstatus"], as_dict=True)

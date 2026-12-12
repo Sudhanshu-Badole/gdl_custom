@@ -65,7 +65,6 @@ def data(filters):
 			"custom_project_capitalization",
 			"available_for_use_date",
 			"total_asset_cost",
-			"value_after_depreciation",
 			"department",
 			"custodian",
 			"custom_maintenance_department",
@@ -78,7 +77,7 @@ def data(filters):
 		for b in frappe.get_all(
 			"Asset Finance Book",
 			filters={"parenttype": "Asset", "parent": ["in", [a.name for a in assets]]},
-			fields=["parent", "depreciation_method", "total_number_of_depreciations", "frequency_of_depreciation", "idx"],
+			fields=["parent", "depreciation_method", "total_number_of_depreciations", "frequency_of_depreciation", "value_after_depreciation", "idx"],
 			order_by="idx",
 		):
 			books.setdefault(b.parent, b)  # the first finance book
@@ -96,7 +95,7 @@ def data(filters):
 				"capitalization": a.custom_project_capitalization,
 				"capitalization_date": a.available_for_use_date,
 				"asset_value": a.total_asset_cost,
-				"value_after_depreciation": a.value_after_depreciation,
+				"value_after_depreciation": book.value_after_depreciation if book else a.total_asset_cost,
 				"useful_life": cint(book.total_number_of_depreciations) * cint(book.frequency_of_depreciation)
 				if book
 				else None,

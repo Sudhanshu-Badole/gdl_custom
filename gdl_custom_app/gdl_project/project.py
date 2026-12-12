@@ -8,14 +8,11 @@ import re
 import frappe
 from frappe import _
 from frappe.model.naming import make_autoname
-from frappe.utils import flt, getdate, now_datetime, nowdate
+from frappe.utils import add_days, flt, getdate, now_datetime, nowdate
 
 # Project Stage -> ERPNext Project status. The stage is the source of truth for GDL projects: ERPNext would otherwise
 # flip the status to Completed / Open from task progress on every save.
 STAGE_STATUS = {
-	"Draft": "Open",
-	"Proposed": "Open",
-	"Approved": "Open",
 	"Planning": "Open",
 	"In Progress": "Open",
 	"On Hold": "On hold",
@@ -23,14 +20,14 @@ STAGE_STATUS = {
 	"Closed": "Completed",
 	"Cancelled": "Cancelled",
 }
-# Stages before approval: dates may still move freely and no baseline exists yet.
-PRE_APPROVAL = ("Draft", "Proposed")
+# Stages before execution starts: dates may still move freely and no baseline exists yet.
+PRE_APPROVAL = ("Planning",)
 # Stages in which nothing new may be ordered for the project.
 NO_NEW_COMMITMENT = ("On Hold", "Closed", "Cancelled")
 # Stages in which the project no longer accepts new BOQs.
 CLOSED_STAGES = ("Closed", "Cancelled")
 
-REQUIRED_AFTER_DRAFT = (
+REQUIRED_DETAILS = (
 	("project_type", "Project Type"),
 	("custom_project_manager", "Project Manager / Owner"),
 	("priority", "Priority"),
@@ -73,6 +70,36 @@ def autoname(doc, method=None):
 	doc.name = make_autoname(f"{abbr or 'GDL'}_{code}_{year}_.####", "Project", doc)
 
 
+def apply_template_defaults(doc):
+	"""A new project picked from a Project Template starts with the template's priority, cost center, CWIP account
+	and planned duration (only where the user left the field empty). Tasks are copied by ERPNext itself."""
+	if not doc.is_new() or not doc.get("project_template"):
+		return
+	tpl = frappe.db.get_value(
+		"Project Template",
+		doc.project_template,
+		["project_type", "custom_priority", "custom_cost_center", "custom_cwip_account", "custom_default_duration"],
+		as_dict=True,
+	)
+	if not tpl:
+		return
+	for field, value in (
+		("project_type", tpl.project_type),
+		("priority", tpl.custom_priority),
+		("cost_center", tpl.custom_cost_center),
+		("custom_cwip_account", tpl.custom_cwip_account),
+	):
+		if value and not doc.get(field):
+			doc.set(field, value)
+	if tpl.custom_default_duration and doc.get("expected_start_date") and not doc.get("expected_end_date"):
+		doc.expected_end_date = add_days(doc.expected_start_date, tpl.custom_default_duration - 1)
+
+
+def before_insert(doc, method=None):
+	"""Runs before autoname: the template may supply the Project Type that the Project ID is built from."""
+	apply_template_defaults(doc)
+
+
 def validate(doc, method=None):
 	before = doc.get_doc_before_save()
 	doc.custom_is_gdl_project = 1 if get_type_code(doc.get("project_type")) else 0
@@ -86,7 +113,7 @@ def validate(doc, method=None):
 	if not doc.custom_is_gdl_project:
 		return
 
-	stage = doc.get("custom_project_stage") or "Draft"
+	stage = doc.get("custom_project_stage") or "Planning"
 	previous = before.get("custom_project_stage") if before else None
 
 	_set_defaults(doc)
@@ -127,9 +154,7 @@ def validate_cwip_account(account, company):
 
 
 def _validate_stage_requirements(doc, stage):
-	if stage == "Draft":
-		return
-	missing = [_(label) for field, label in REQUIRED_AFTER_DRAFT if not doc.get(field)]
+	missing = [_(label) for field, label in REQUIRED_DETAILS if not doc.get(field)]
 	if missing:
 		frappe.throw(
 			_("Fill in {0} before the project moves to {1}.").format(", ".join(missing), frappe.bold(_(stage))),
@@ -146,8 +171,8 @@ def _validate_stage_requirements(doc, stage):
 
 
 def _on_stage_change(doc, stage, previous):
-	if stage == "Approved" and not doc.get("custom_baseline_start_date"):
-		# the approved schedule is the baseline every later date change is measured against
+	if stage == "In Progress" and not doc.get("custom_baseline_start_date"):
+		# the schedule at the start of execution is the baseline every later date change is measured against
 		doc.custom_baseline_start_date = doc.expected_start_date
 		doc.custom_baseline_end_date = doc.expected_end_date
 	if stage == "On Hold":
@@ -192,7 +217,7 @@ def _log_schedule_revision(doc, before, stage_before_save):
 	reason = (doc.get("custom_schedule_change_reason") or "").strip()
 	if not reason:
 		frappe.throw(
-			_("The project dates were approved. Enter the Reason for Date Change to revise them."),
+			_("The project dates were baselined when execution started. Enter the Reason for Date Change to revise them."),
 			title=_("Reason Required"),
 		)
 	doc.append(
@@ -226,7 +251,7 @@ def restore_stage_status(project):
 	)
 	if not v or not v.custom_is_gdl_project:
 		return
-	status = STAGE_STATUS.get(v.custom_project_stage or "Draft")
+	status = STAGE_STATUS.get(v.custom_project_stage or "Planning")
 	if status and status != v.status:
 		frappe.db.set_value("Project", project, "status", status, update_modified=False)
 	frappe.clear_document_cache("Project", project)

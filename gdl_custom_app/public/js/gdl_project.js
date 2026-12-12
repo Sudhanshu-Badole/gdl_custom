@@ -1,7 +1,7 @@
 // GDL Project: Project Type (drives the Project ID), lifecycle dialogs, reason for date changes, the dashboard cards
 // and the Planning & Progress / BOQ / Budget & Cost / Issues & Risks tabs.
 (function () {
-	const PRE_APPROVAL = ["Draft", "Proposed"];
+	const PRE_APPROVAL = ["Planning"];
 	// workflow action -> fields to capture before it runs
 	const ACTION_FIELDS = {
 		"Put On Hold": [
@@ -35,12 +35,12 @@
 	function toggle_date_reason(frm) {
 		const needs_reason =
 			frm.doc.custom_is_gdl_project &&
-			!PRE_APPROVAL.includes(frm.doc.custom_project_stage || "Draft") &&
+			!PRE_APPROVAL.includes(frm.doc.custom_project_stage || "Planning") &&
 			!frm.is_new() &&
 			dates_changed(frm);
 		frm.toggle_reqd("custom_schedule_change_reason", needs_reason);
 		if (needs_reason) {
-			frappe.show_alert({ message: __("The dates were approved: enter the Reason for Date Change."), indicator: "orange" });
+			frappe.show_alert({ message: __("The dates were baselined at the start of execution: enter the Reason for Date Change."), indicator: "orange" });
 		}
 	}
 
