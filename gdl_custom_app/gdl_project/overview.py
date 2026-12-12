@@ -94,11 +94,14 @@ def _issues(project):
 
 
 def pending_approvals(project, user=None):
-	"""Open workflow actions on this project's documents that the user can act on."""
+	"""Open workflow actions on this project's BOQs, budgets and capitalizations that the user can act on. The
+	project's own stage changes (Start Execution, Put On Hold ...) are not approvals."""
 	user = user or frappe.session.user
-	refs = [("Project", project)]
+	refs = []
 	for doctype in ("Project BOQ", "Project Budget", "Project Budget Revision", "Project Capitalization"):
 		refs += [(doctype, n) for n in frappe.get_all(doctype, filters={"project": project, "docstatus": 0}, pluck="name")]
+	if not refs:
+		return []
 	roles = frappe.get_roles(user)
 	condition = " or ".join(["(wa.reference_doctype = %s and wa.reference_name = %s)"] * len(refs))
 	return frappe.db.sql(

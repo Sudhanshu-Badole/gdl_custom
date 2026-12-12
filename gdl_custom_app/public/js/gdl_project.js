@@ -44,6 +44,15 @@
 		}
 	}
 
+	function propose_end_date(frm) {
+		// a template with a planned duration also proposes the end date once the start date is known
+		if (!frm.doc.project_template || !frm.is_new() || !frm.doc.expected_start_date || frm.doc.expected_end_date) return;
+		frappe.db.get_value("Project Template", frm.doc.project_template, "custom_default_duration").then((r) => {
+			const days = r.message && r.message.custom_default_duration;
+			if (days) frm.set_value("expected_end_date", frappe.datetime.add_days(frm.doc.expected_start_date, days - 1));
+		});
+	}
+
 	function render_boq(frm) {
 		const field = frm.get_field("custom_boq_html");
 		if (!field || !frm.doc.custom_is_gdl_project || frm.is_new()) return;
@@ -308,6 +317,22 @@
 			frm.set_query("project_type", () => ({ filters: { custom_type_code: ["is", "set"] } }));
 		},
 
+		project_template(frm) {
+			if (!frm.doc.project_template || !frm.is_new()) return;
+			frappe
+				.xcall("gdl_custom_app.gdl_project.project.get_template_defaults", { template: frm.doc.project_template })
+				.then((t) => {
+					const fill = (field, value) => value && !frm.doc[field] && frm.set_value(field, value);
+					fill("project_type", t.project_type);
+					fill("priority", t.custom_priority);
+					fill("cost_center", t.custom_cost_center);
+					fill("custom_cwip_account", t.custom_cwip_account);
+					if (t.custom_default_duration && frm.doc.expected_start_date && !frm.doc.expected_end_date) {
+						frm.set_value("expected_end_date", frappe.datetime.add_days(frm.doc.expected_start_date, t.custom_default_duration - 1));
+					}
+				});
+		},
+
 		refresh(frm) {
 			frm._gdl_saved_dates = [frm.doc.expected_start_date, frm.doc.expected_end_date];
 			frm.toggle_reqd("project_type", frm.is_new());
@@ -330,7 +355,10 @@
 			}
 		},
 
-		expected_start_date: toggle_date_reason,
+		expected_start_date(frm) {
+			toggle_date_reason(frm);
+			propose_end_date(frm);
+		},
 		expected_end_date: toggle_date_reason,
 
 		before_workflow_action(frm) {

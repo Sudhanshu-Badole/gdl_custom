@@ -547,7 +547,7 @@ def custom_fields():
 				"fieldname": "custom_priority",
 				"label": "Priority",
 				"fieldtype": "Select",
-				"options": PRIORITIES,
+				"options": "\n" + PRIORITIES,
 				"insert_after": "custom_defaults_section",
 			},
 			{

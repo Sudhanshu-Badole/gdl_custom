@@ -70,6 +70,18 @@ def autoname(doc, method=None):
 	doc.name = make_autoname(f"{abbr or 'GDL'}_{code}_{year}_.####", "Project", doc)
 
 
+@frappe.whitelist()
+def get_template_defaults(template):
+	"""The GDL defaults of a Project Template, for the Project form to fill in when the template is picked."""
+	frappe.has_permission("Project Template", "read", template, throw=True)
+	return frappe.db.get_value(
+		"Project Template",
+		template,
+		["project_type", "custom_priority", "custom_cost_center", "custom_cwip_account", "custom_default_duration"],
+		as_dict=True,
+	)
+
+
 def apply_template_defaults(doc):
 	"""A new project picked from a Project Template starts with the template's priority, cost center, CWIP account
 	and planned duration (only where the user left the field empty). Tasks are copied by ERPNext itself."""
