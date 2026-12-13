@@ -10,7 +10,7 @@ from frappe.utils import add_days
 from gdl_custom_app.gdl_hr.exit_interview import create_exit_interview, service_band
 from gdl_custom_app.gdl_hr.nomination import get_nomination_status
 from gdl_custom_app.gdl_hr.report.exit_interview_answers.exit_interview_answers import execute as answers_report
-from gdl_custom_app.tests.test_hr_separation_phase1 import SeparationBase
+from gdl_custom_app.tests.test_hr_separation_phase1 import SeparationBase, make_employee
 
 
 class Phase2Base(SeparationBase):
@@ -230,6 +230,28 @@ class TestNomination(Phase2Base):
 			}
 		).insert()
 		return doc
+
+	def test_nominee_is_picked_from_employee(self):
+		child = make_employee("SepChild", None, date_of_birth="2015-05-05", cell_number="17000001")
+		doc = self.nominate(shares=())
+		doc.append("nominees", {"nominee_employee": child, "relationship": "Child", "share_percent": 100})
+		doc.save()
+		row = doc.nominees[0]
+		self.assertEqual(row.nominee_name, frappe.db.get_value("Employee", child, "employee_name"))
+		self.assertEqual(str(row.date_of_birth), "2015-05-05")
+		self.assertEqual(row.contact_no, "17000001")
+
+	def test_cannot_nominate_self_or_twice(self):
+		doc = self.nominate(shares=())
+		doc.append("nominees", {"nominee_employee": self.emp, "relationship": "Other", "share_percent": 100})
+		with self.assertRaises(frappe.ValidationError):
+			doc.save()
+		doc.reload()
+		other = self.other_emp
+		for share in (50, 50):
+			doc.append("nominees", {"nominee_employee": other, "relationship": "Sibling", "share_percent": share})
+		with self.assertRaises(frappe.ValidationError):
+			doc.save()
 
 	def test_status_missing_then_each_step(self):
 		self.assertEqual(get_nomination_status(self.emp), "Missing")

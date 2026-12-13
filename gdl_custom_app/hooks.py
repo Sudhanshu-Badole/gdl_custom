@@ -403,7 +403,10 @@ doc_events = {
 		],
 	},
 	"Stock Reconciliation": {"validate": _btc},
-	"Employee Separation": {"validate": "gdl_custom_app.gdl_hr.separation.refresh_notice_tracker"},
+	"Employee Separation": {
+		"before_validate": "gdl_custom_app.gdl_hr.separation.fill_clearance_checklist",
+		"validate": "gdl_custom_app.gdl_hr.separation.refresh_notice_tracker",
+	},
 	"Exit Interview": {
 		"validate": "gdl_custom_app.gdl_hr.exit_interview.validate_exit_interview",
 		"on_update": "gdl_custom_app.gdl_hr.exit_interview.on_exit_interview_update",

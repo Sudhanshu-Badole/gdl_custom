@@ -8,7 +8,15 @@ frappe.ui.form.on("Employee Nomination", {
 		);
 	},
 
+	setup_nominee_query(frm) {
+		// the nominee is picked from the Employee master; the employee cannot nominate themselves
+		frm.set_query("nominee_employee", "nominees", () => ({
+			filters: { name: ["!=", frm.doc.employee || ""], status: "Active" },
+		}));
+	},
+
 	onload(frm) {
+		frm.trigger("setup_nominee_query");
 		if (frm.is_new() && !frm.doc.employee) {
 			frappe.db
 				.get_value("Employee", { user_id: frappe.session.user, status: "Active" }, "name")

@@ -32,6 +32,21 @@ class EmployeeNomination(Document):
 			frappe.throw(_("You can only file a nomination for your own Employee record."))
 
 	def validate_nominees(self):
+		seen = set()
+		for row in self.nominees:
+			if row.get("nominee_employee"):
+				if row.nominee_employee == self.employee:
+					frappe.throw(_("Row #{0}: an employee cannot nominate themselves.").format(row.idx))
+				if row.nominee_employee in seen:
+					frappe.throw(_("Row #{0}: {1} is already listed as a nominee.").format(row.idx, row.nominee_employee))
+				seen.add(row.nominee_employee)
+				# keep the name, date of birth and contact in step with the Employee record
+				emp = frappe.db.get_value(
+					"Employee", row.nominee_employee, ["employee_name", "date_of_birth", "cell_number"], as_dict=True
+				)
+				row.nominee_name = emp.employee_name
+				row.date_of_birth = row.date_of_birth or emp.date_of_birth
+				row.contact_no = row.contact_no or emp.cell_number
 		for row in self.nominees:
 			if flt(row.share_percent) <= 0 or flt(row.share_percent) > 100:
 				frappe.throw(_("Row #{0}: the share of {1} must be more than 0 and at most 100%.").format(row.idx, row.nominee_name))

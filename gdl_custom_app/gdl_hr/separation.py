@@ -54,26 +54,52 @@ def create_employee_separation(request):
 	if skip_clearance:
 		es.append("activities", {"activity_name": DEMISE_ACTIVITY, "role": "HRA", "begin_on": 0, "duration": 30})
 	else:
-		template = frappe.get_doc("Employee Separation Template", template_name)
-		for row in template.activities:
-			activity = {
-				"activity_name": row.activity_name,
-				"role": row.role,
-				"begin_on": row.begin_on,
-				"duration": row.duration,
-				"task_weight": row.task_weight,
-				"description": row.description,
-			}
-			if row.activity_name in SUPERVISOR_ACTIVITIES and supervisor:
-				activity.update(user=supervisor, role=None)
-			elif row.activity_name in REVIEWER_ACTIVITIES and reviewer:
-				activity.update(user=reviewer, role=None)
-			elif not row.role:
-				activity["role"] = "HRA"  # no supervisor/reviewer user on file: HRA follows up
+		for activity in clearance_activities(template_name, supervisor, reviewer):
 			es.append("activities", activity)
 
 	es.insert(ignore_permissions=True)
 	return es.name
+
+
+def clearance_activities(template_name, supervisor=None, reviewer=None):
+	"""The checklist rows of a template. Supervisor and reviewer items go to those people; with no user on file HRA
+	follows them up."""
+	template = frappe.get_doc("Employee Separation Template", template_name)
+	rows = []
+	for row in template.activities:
+		activity = {
+			"activity_name": row.activity_name,
+			"role": row.role,
+			"begin_on": row.begin_on,
+			"duration": row.duration,
+			"task_weight": row.task_weight,
+			"description": row.description,
+		}
+		if row.activity_name in SUPERVISOR_ACTIVITIES and supervisor:
+			activity.update(user=supervisor, role=None)
+		elif row.activity_name in REVIEWER_ACTIVITIES and reviewer:
+			activity.update(user=reviewer, role=None)
+		elif not row.role:
+			activity["role"] = "HRA"
+		rows.append(activity)
+	return rows
+
+
+def fill_clearance_checklist(doc, method=None):
+	"""Employee Separation before_validate: a separation opened directly (not through a Separation Request) still
+	gets the GDL clearance checklist instead of an empty one. Nothing is added when activities already exist."""
+	if doc.docstatus != 0 or doc.get("activities"):
+		return
+	template_name = doc.get("employee_separation_template") or get_clearance_template()
+	if not template_name:
+		return
+	doc.employee_separation_template = template_name
+	supervisor = reviewer = None
+	if doc.get("employee"):
+		boss = frappe.db.get_value("Employee", doc.employee, "reports_to")
+		supervisor = boss and frappe.db.get_value("Employee", boss, "user_id")
+	for activity in clearance_activities(template_name, supervisor, reviewer):
+		doc.append("activities", activity)
 
 
 def refresh_notice_tracker(doc, method=None):

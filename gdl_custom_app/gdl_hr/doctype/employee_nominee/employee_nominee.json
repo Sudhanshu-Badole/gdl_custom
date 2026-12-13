@@ -4,6 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "nominee_employee",
   "nominee_name",
   "relationship",
   "share_percent",
@@ -13,12 +14,24 @@
  ],
  "fields": [
   {
+   "fieldname": "nominee_employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "in_list_view": 1,
+   "label": "Nominee (Employee)",
+   "columns": 2,
+   "description": "Pick the nominee from the Employee master. Leave empty for a nominee who is not an employee and type the name.",
+   "ignore_user_permissions": 1
+  },
+  {
    "fieldname": "nominee_name",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Nominee Name",
    "reqd": 1,
-   "columns": 3
+   "columns": 2,
+   "fetch_from": "nominee_employee.employee_name",
+   "fetch_if_empty": 0
   },
   {
    "fieldname": "relationship",
@@ -48,17 +61,19 @@
   {
    "fieldname": "date_of_birth",
    "fieldtype": "Date",
-   "label": "Date of Birth"
+   "label": "Date of Birth",
+   "fetch_from": "nominee_employee.date_of_birth"
   },
   {
    "fieldname": "contact_no",
    "fieldtype": "Data",
-   "label": "Contact No."
+   "label": "Contact No.",
+   "fetch_from": "nominee_employee.cell_number"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-25 10:00:00.000000",
+ "modified": "2026-12-13 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "GDL HR",
  "name": "Employee Nominee",

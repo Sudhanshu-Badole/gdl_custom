@@ -273,6 +273,16 @@ class TestEmployeeSeparation(SeparationBase):
 		self.assertEqual(handover[0], self.users["sup"])
 		self.assertTrue(all(a.user or a.role for a in es.activities))
 
+	def test_separation_opened_directly_gets_the_clearance_checklist(self):
+		frappe.set_user("Administrator")
+		es = frappe.get_doc(
+			{"doctype": "Employee Separation", "employee": self.emp, "boarding_begins_on": str(self.today)}
+		).insert(ignore_permissions=True)
+		self.assertTrue(es.employee_separation_template)
+		self.assertEqual(len(es.activities), 9)
+		handover = next(a for a in es.activities if a.activity_name.startswith("Hand over charge"))
+		self.assertEqual(handover.user, self.users["sup"])  # the employee's Reports To
+
 	def test_demise_has_single_offline_clearance(self):
 		doc = self.make_request(separation_type="Demise")
 		doc = self.to_hr_acknowledged(doc)
