@@ -297,7 +297,14 @@
  "number_cards": [],
  "public": 1,
  "quick_lists": [],
- "roles": [],
+ "roles": [
+  {
+   "role": "BTC User"
+  },
+  {
+   "role": "BTC Manager"
+  }
+ ],
  "sequence_id": 1,
  "shortcuts": [
   {

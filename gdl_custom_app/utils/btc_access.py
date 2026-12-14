@@ -38,6 +38,11 @@ def is_btc_user(user=None):
 	return user == "Administrator" or bool(set(frappe.get_roles(user)) & set(BTC_ROLES))
 
 
+def can_see_app(user=None):
+	"""Apps screen: the Digital Asset Process tile is for users with a BTC role (and Administrator)."""
+	return is_btc_user(user)
+
+
 def has_permission(doc, ptype=None, user=None, debug=False):
 	"""Controller permission: deny a BTC document to a user without a BTC role."""
 	item = btc_item()

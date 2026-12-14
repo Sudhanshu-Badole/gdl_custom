@@ -2,6 +2,7 @@
 // none of them. Server-side rules: gdl_custom_app/btc/entry_types.py (type vs rows) and btc/receipts.py.
 (() => {
 	const TRANSFER_TYPE = "BTC Material Transfer";
+	const ISSUE_TYPE = "BTC Material Issue"; // the network fee of a transfer
 	const RECEIPT_TYPES = [
 		"BTC Mining",
 		"BTC Premium Received",
@@ -18,6 +19,7 @@
 			"custom_transfer_status", "custom_expiry_date", "custom_fee_qty", "custom_fee_rate",
 		],
 		receipt: ["to_zone", "to_wallet", "to_partner", "custom_usd_rate"],
+		issue: ["zone", "wallet", "custom_balance", "custom_issue_fee_rate"],
 	};
 	const ALL_BTC_ROW_FIELDS = [
 		...new Set([
@@ -44,14 +46,22 @@
 			["item_code", 2], ["qty", 1], ["custom_usd_rate", 1], ["basic_rate", 1], ["to_zone", 1],
 			["to_wallet", 1], ["to_partner", 1], ["amount", 1],
 		],
+		issue: [["item_code", 2], ["qty", 1], ["zone", 1], ["wallet", 1], ["custom_issue_fee_rate", 1], ["expense_account", 2]],
 	};
 	const HEADER_FIELDS = {
 		transfer: ["custom_usd_btn_rate", "custom_fee_stock_entry", "custom_fee_charge_for"],
 		receipt: ["custom_usd_btn_rate", "custom_revenue_account"],
+		issue: ["custom_usd_btn_rate", "custom_fee_charge_for"],
 	};
 
 	const template_of = (entry_type) =>
-		entry_type === TRANSFER_TYPE ? "transfer" : RECEIPT_TYPES.includes(entry_type) ? "receipt" : null;
+		entry_type === TRANSFER_TYPE
+			? "transfer"
+			: entry_type === ISSUE_TYPE
+				? "issue"
+				: RECEIPT_TYPES.includes(entry_type)
+					? "receipt"
+					: null;
 
 	const set_grid_columns = (frm, template) => {
 		const user_settings = (frappe.model.user_settings[frm.doctype] ||= {});
@@ -83,7 +93,7 @@
 		grid.reset_grid();
 
 		const header_show = new Set(template ? HEADER_FIELDS[template] : []);
-		const all_header = [...new Set([...HEADER_FIELDS.transfer, ...HEADER_FIELDS.receipt])];
+		const all_header = [...new Set([...HEADER_FIELDS.transfer, ...HEADER_FIELDS.receipt, ...HEADER_FIELDS.issue])];
 		all_header.forEach((field) => {
 			if (frm.fields_dict[field]) frm.toggle_display(field, header_show.has(field));
 		});

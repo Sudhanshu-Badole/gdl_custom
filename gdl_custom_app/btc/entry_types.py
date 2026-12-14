@@ -1,11 +1,12 @@
 """BTC Stock Entry Types: BTC moves only through BTC entry types.
 
     BTC Material Transfer                       BTC transfers (a Material Transfer of the BTC item must use it)
+    BTC Material Issue                          the network fee issued for a BTC transfer (utils/fee.py)
     BTC Mining / BTC Premium Received /
     BTC Put Exercised  (and the plain names)    BTC receipts, each with its own revenue account
 
-A BTC entry type holds BTC rows only, so a BTC transfer is never mixed with ordinary stock. The fee Material Issue
-that a transfer creates (utils/fee.py) and other Material Issues are not affected."""
+A BTC entry type holds BTC rows only, so a BTC transfer is never mixed with ordinary stock. Other Material Issues
+are not affected."""
 
 import frappe
 from frappe import _
@@ -13,7 +14,8 @@ from frappe import _
 from gdl_custom_app.btc.receipts import RECEIPT_TYPES, get_settings, is_btc_row
 
 TRANSFER_TYPE = "BTC Material Transfer"
-BTC_ENTRY_TYPES = {TRANSFER_TYPE, *RECEIPT_TYPES}
+ISSUE_TYPE = "BTC Material Issue"
+BTC_ENTRY_TYPES = {TRANSFER_TYPE, ISSUE_TYPE, *RECEIPT_TYPES}
 
 
 def validate_entry_type(doc, method=None):

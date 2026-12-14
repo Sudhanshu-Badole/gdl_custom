@@ -17,6 +17,7 @@ add_to_apps_screen = [
 		"logo": "/assets/gdl_custom_app/images/btc-inventory.svg",
 		"title": "Digital Asset Process",
 		"route": "/desk/btc-inventory",
+		"has_permission": "gdl_custom_app.utils.btc_access.can_see_app",
 	}
 ]
 
