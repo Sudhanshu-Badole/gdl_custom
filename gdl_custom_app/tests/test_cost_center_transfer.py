@@ -194,6 +194,53 @@ class TestAssetTransferCostCenter(CostCenterBase):
 			frappe.db.get_value("Asset Movement Item", {"parent": movement.name}, "custom_cost_center_journal_entry")
 		)
 
+	def test_unposted_depreciation_is_posted_in_the_old_cost_center(self):
+		from frappe.utils import add_months, getdate
+
+		start = add_months(getdate(nowdate()).replace(day=1), -3)
+		asset = frappe.get_doc(
+			{
+				"doctype": "Asset",
+				"item_code": self.item,
+				"asset_name": "CCTEST Depreciating Asset",
+				"asset_type": "Existing Asset",
+				"asset_category": "Data Processing Equipment",
+				"company": COMPANY,
+				"location": self.location,
+				"net_purchase_amount": 1200,
+				"purchase_date": start,
+				"available_for_use_date": start,
+				"cost_center": SOURCE_CC,
+				"calculate_depreciation": 1,
+				"finance_books": [
+					{
+						"depreciation_method": "Straight Line",
+						"frequency_of_depreciation": 1,
+						"total_number_of_depreciations": 12,
+						"depreciation_start_date": add_months(start, 1),
+					}
+				],
+			}
+		).insert()
+		asset.submit()
+		self.asset = asset
+
+		def posted():
+			return frappe.db.count(
+				"Depreciation Schedule", {"parent": ["in", frappe.get_all("Asset Depreciation Schedule", {"asset": asset.name}, pluck="name")], "journal_entry": ["is", "set"]}
+			)
+
+		self.assertEqual(posted(), 0)
+		self.movement()
+		self.assertGreaterEqual(posted(), 2)
+		entry = frappe.db.get_value(
+			"Depreciation Schedule",
+			{"parent": ["in", frappe.get_all("Asset Depreciation Schedule", {"asset": asset.name}, pluck="name")], "journal_entry": ["is", "set"]},
+			"journal_entry",
+		)
+		self.assertEqual(frappe.db.get_value("Journal Entry Account", {"parent": entry, "debit": [">", 0]}, "cost_center"), SOURCE_CC)
+		self.assertEqual(self.asset_cc(), TARGET_CC)
+
 	def test_cannot_cancel_while_a_later_transfer_exists(self):
 		first = self.movement()
 		self.movement(target=SOURCE_CC, back=True)

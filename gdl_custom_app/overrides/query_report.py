@@ -41,6 +41,14 @@ def run(
 		are_default_filters=are_default_filters,
 		js_filters=js_filters,
 	)
+	if report_name == "Asset Depreciation Ledger" and isinstance(result, dict):
+		from gdl_custom_app.utils.depreciation_ledger import get_rows
+
+		result["result"] = get_rows(frappe.parse_json(filters) if isinstance(filters, str) else filters)
+		if not any(c.get("fieldname") == "finance_book" for c in result.get("columns") or []):
+			result["columns"].append(
+				{"label": frappe._("Finance Book"), "fieldname": "finance_book", "fieldtype": "Link", "options": "Finance Book", "width": 120}
+			)
 	if report_name == "Stock Ledger":
 		set_btc_qty_precision(result)
 	if report_name in BTC_HIDDEN_REPORTS:

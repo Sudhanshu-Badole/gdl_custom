@@ -2,7 +2,8 @@
 
 Asset Movement Item carries the asset's current cost center (source, read-only) and the one it moves to (target,
 mandatory on a Transfer). On submit the Asset's cost center becomes the target, so all later depreciation posts to
-it. When GDL Setting "Move Asset Balances on Transfer" is ticked, a Journal Entry also moves what the asset already
+it. Depreciation due up to the transfer date that has not been posted yet is posted first, in the old cost center.
+When GDL Setting "Move Asset Balances on Transfer" is ticked, a Journal Entry also moves what the asset already
 carries - its cost (gross value) and its accumulated depreciation - from the old cost center to the new one, so the
 old cost center no longer shows an asset that has left it. Depreciation already posted stays where it was posted.
 
@@ -59,6 +60,7 @@ def on_submit(doc, method=None):
 
 	for row in doc.assets:
 		_check_current_cost_center(row)
+		_post_due_depreciation(row, doc.transaction_date)
 		je_name = None
 		if frappe.db.get_single_value("GDL Setting", "move_asset_balances_on_transfer"):
 			je_name = _post_balance_entry(doc, row)
@@ -100,6 +102,32 @@ def on_cancel(doc, method=None):
 		_set_asset_cost_center(row.asset, row.custom_source_cost_center, _("Cost Center restored to {0} on cancelling {1}").format(
 			row.custom_source_cost_center, doc.name
 		))
+
+
+def _post_due_depreciation(row, transfer_date):
+	"""Post the depreciation scheduled up to the transfer date that is still unposted, while the asset is still in
+	its old cost center, so that cost center carries the expense for the period the asset was in it."""
+	from erpnext.assets.doctype.asset.depreciation import make_depreciation_entry
+
+	if not frappe.db.get_value("Asset", row.asset, "calculate_depreciation"):
+		return
+
+	due = frappe.db.sql(
+		"""select distinct ads.name from `tabAsset Depreciation Schedule` ads
+		join `tabDepreciation Schedule` ds on ds.parent = ads.name
+		where ads.asset = %s and ads.docstatus = 1 and ifnull(ds.journal_entry, '') = '' and ds.schedule_date <= %s""",
+		(row.asset, getdate(transfer_date)),
+		pluck=True,
+	)
+	for schedule in due:
+		make_depreciation_entry(schedule, getdate(transfer_date))
+	if due:
+		frappe.msgprint(
+			_("Depreciation of Asset {0} up to {1} was posted in Cost Center {2} before the transfer.").format(
+				row.asset, frappe.format(getdate(transfer_date), {"fieldtype": "Date"}), row.custom_source_cost_center
+			),
+			alert=True,
+		)
 
 
 def _check_current_cost_center(row):
