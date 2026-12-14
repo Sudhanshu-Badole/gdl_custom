@@ -33,6 +33,12 @@ def make_user(email, roles):
 
 
 def make_employee(first_name, user=None, reports_to=None, employment_type="Full-time", **extra):
+	# sites with GDL PMS require a grade group and an employee number on every Employee
+	meta = frappe.get_meta("Employee")
+	if meta.get_field("grade_group") and "grade_group" not in extra:
+		extra["grade_group"] = frappe.db.get_value("PMS Grade Group", {}, "name")
+	if meta.get_field("employee_number") and "employee_number" not in extra:
+		extra["employee_number"] = frappe.generate_hash(length=8)
 	doc = frappe.get_doc(
 		{
 			"doctype": "Employee",
@@ -97,6 +103,16 @@ class SeparationBase(IntegrationTestCase):
 
 
 class TestRequestRules(SeparationBase):
+	def test_personal_email_comes_from_the_employee(self):
+		frappe.db.set_value("Employee", self.emp, "personal_email", "kept@example.com")
+		doc = self.make_request(personal_email="")
+		self.assertEqual(doc.personal_email, "kept@example.com")
+
+	def test_personal_email_is_required_when_the_employee_has_none(self):
+		frappe.db.set_value("Employee", self.emp, "personal_email", None)
+		with self.assertRaises(frappe.MandatoryError):
+			self.make_request(personal_email="")
+
 	def test_notice_and_shortfall(self):
 		doc = self.make_request(last_working_date=str(add_days(self.today, 20)))
 		self.assertEqual(doc.notice_days, 30)

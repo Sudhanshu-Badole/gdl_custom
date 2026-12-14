@@ -95,7 +95,8 @@
    "fieldname": "nominees",
    "fieldtype": "Table",
    "label": "Nominees",
-   "options": "Employee Nominee"
+   "options": "Employee Nominee",
+   "description": "Pick each nominee from the Employee master (Employee list). A nominee who is not an employee is typed in by name, and HR keeps those details on this nomination."
   },
   {
    "fieldname": "remarks_section",

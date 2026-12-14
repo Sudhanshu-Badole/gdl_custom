@@ -251,6 +251,9 @@
    "fieldtype": "Data",
    "label": "Personal Email ID",
    "options": "Email",
+   "fetch_from": "employee.personal_email",
+   "fetch_if_empty": 1,
+   "description": "Taken from the Employee master when it is maintained there; otherwise enter it here.",
    "reqd": 1
   },
   {

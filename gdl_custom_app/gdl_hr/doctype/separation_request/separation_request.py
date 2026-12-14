@@ -32,6 +32,7 @@ NOTICE_PROBATION = 7
 class SeparationRequest(Document):
 	def validate(self):
 		self.validate_requester()
+		self.set_personal_email()
 		self.validate_dates()
 		self.set_notice_days()
 		self.set_notice_tracker()
@@ -62,6 +63,11 @@ class SeparationRequest(Document):
 		user = frappe.db.get_value("Employee", self.employee, "user_id")
 		if user != frappe.session.user:
 			frappe.throw(_("You can only submit a separation request for your own Employee record."))
+
+	def set_personal_email(self):
+		"""Use the personal email kept on the Employee; otherwise the applicant must enter it."""
+		if not self.personal_email and self.employee:
+			self.personal_email = frappe.db.get_value("Employee", self.employee, "personal_email")
 
 	def validate_dates(self):
 		if self.resignation_date and self.last_working_date and getdate(self.last_working_date) < getdate(
