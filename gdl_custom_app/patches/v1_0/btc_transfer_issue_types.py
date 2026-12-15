@@ -1,9 +1,9 @@
 import frappe
 
 # Stock Entry Types the BTC rules refer to by name (btc/entry_types.py). They were only ever created by hand, so a
-# site restored from a backup had no "BTC Material Transfer" to pick and every BTC transfer was refused.
+# site restored from a backup had no "BTC Transfer" to pick and every BTC transfer was refused.
 TYPES = (
-	("BTC Material Transfer", "Material Transfer"),
+	("BTC Transfer", "Material Transfer"),
 	("BTC Material Issue", "Material Issue"),  # the network fee of a BTC transfer
 )
 

@@ -29,4 +29,7 @@ gdl_custom_app.patches.v1_0.reporting_bucket_dimension
 gdl_custom_app.patches.v1_0.btc_entry_type_setup
 gdl_custom_app.patches.v1_0.project_creation_workflow
 gdl_custom_app.patches.v1_0.hr_separation_checklist_default
+gdl_custom_app.patches.v1_0.btc_transfer_type_rename
 gdl_custom_app.patches.v1_0.btc_transfer_issue_types
+gdl_custom_app.patches.v1_0.asset_location_cost_center
+gdl_custom_app.patches.v1_0.sales_order_rate_precision

@@ -1,7 +1,7 @@
 // Stock Entry field templates: a BTC entry type shows only the BTC fields it needs, every other entry type shows
 // none of them. Server-side rules: gdl_custom_app/btc/entry_types.py (type vs rows) and btc/receipts.py.
 (() => {
-	const TRANSFER_TYPE = "BTC Material Transfer";
+	const TRANSFER_TYPE = "BTC Transfer";
 	const ISSUE_TYPE = "BTC Material Issue"; // the network fee of a transfer
 	const RECEIPT_TYPES = [
 		"BTC Mining",
@@ -40,7 +40,7 @@
 	const COLUMNS = {
 		transfer: [
 			["item_code", 2], ["qty", 1], ["zone", 1], ["wallet", 1], ["to_zone", 1], ["to_wallet", 1],
-			["partner", 1], ["to_partner", 1], ["custom_transfer_status", 1],
+			["custom_transfer_status", 1], ["custom_fee_qty", 1], ["custom_fee_rate", 1],
 		],
 		receipt: [
 			["item_code", 2], ["qty", 1], ["custom_usd_rate", 1], ["basic_rate", 1], ["to_zone", 1],

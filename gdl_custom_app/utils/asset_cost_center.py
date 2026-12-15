@@ -1,7 +1,7 @@
 """Asset Movement (purpose Transfer): the asset's cost center moves with it.
 
 Asset Movement Item carries the asset's current cost center (source, read-only) and the one it moves to (target,
-mandatory on a Transfer). On submit the Asset's cost center becomes the target, so all later depreciation posts to
+mandatory on a Transfer; filled from the target location's cost center). On submit the Asset's cost center becomes the target, so all later depreciation posts to
 it. Depreciation due up to the transfer date that has not been posted yet is posted first, in the old cost center.
 When GDL Setting "Move Asset Balances on Transfer" is ticked, a Journal Entry also moves what the asset already
 carries - its cost (gross value) and its accumulated depreciation - from the old cost center to the new one, so the
@@ -32,6 +32,8 @@ def validate(doc, method=None):
 		current = frappe.db.get_value("Asset", row.asset, "cost_center")
 		row.custom_source_cost_center = current
 
+		if not row.custom_target_cost_center and row.get("target_location"):
+			row.custom_target_cost_center = frappe.db.get_value("Location", row.target_location, "custom_cost_center")
 		if not row.custom_target_cost_center:
 			frappe.throw(
 				_("Row #{0}: Target Cost Center is mandatory to transfer Asset {1}.").format(row.idx, row.asset)

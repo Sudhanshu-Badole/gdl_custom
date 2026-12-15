@@ -123,7 +123,7 @@ def make_issue(qty, zone=ZONE_A, wallet=WALLET_A, date=D3, time="10:00:00", subm
 def make_transfer(qty, from_zone=ZONE_A, from_wallet=WALLET_A, to_zone=ZONE_A, to_wallet=WALLET_B,
 		date=D4, time="10:00:00", submit=True, fee_qty=0, fee_rate=0, status=None, expiry=None):
 	se = frappe.new_doc("Stock Entry")
-	se.update({"stock_entry_type": "BTC Material Transfer", "purpose": "Material Transfer", "company": COMPANY,
+	se.update({"stock_entry_type": "BTC Transfer", "purpose": "Material Transfer", "company": COMPANY,
 		"posting_date": date, "posting_time": time, "set_posting_time": 1, "business_line": BUSINESS_LINE})
 	se.append("items", {"item_code": ITEM, "s_warehouse": WAREHOUSE, "t_warehouse": WAREHOUSE, "qty": qty,
 		"uom": "BTC", "stock_uom": "BTC", "conversion_factor": 1, "business_line": BUSINESS_LINE, "zone": from_zone, "wallet": from_wallet,

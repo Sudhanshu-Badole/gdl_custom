@@ -168,6 +168,12 @@ class TestAssetTransferCostCenter(CostCenterBase):
 		with self.assertRaises(frappe.ValidationError):
 			self.movement(target=None, submit=False)
 
+	def test_target_cost_center_comes_from_the_target_location(self):
+		frappe.db.set_value("Location", self.new_location, "custom_cost_center", TARGET_CC)
+		movement = self.movement(target=None)
+		self.assertEqual(movement.assets[0].custom_target_cost_center, TARGET_CC)
+		self.assertEqual(self.asset_cc(), TARGET_CC)
+
 	def test_submit_moves_cost_center_and_cancel_restores_it(self):
 		movement = self.movement()
 		self.assertEqual(movement.assets[0].custom_source_cost_center, SOURCE_CC)
@@ -447,7 +453,7 @@ class TestBtcEntryTypes(StockBase):
 		plain = self.entry("Material Transfer", "Material Transfer", s_warehouse=SOURCE_WH, t_warehouse=TARGET_WH)
 		with self.assertRaises(frappe.ValidationError):
 			validate_entry_type(plain)
-		ok = self.entry("BTC Material Transfer", "Material Transfer", s_warehouse=SOURCE_WH, t_warehouse=TARGET_WH)
+		ok = self.entry("BTC Transfer", "Material Transfer", s_warehouse=SOURCE_WH, t_warehouse=TARGET_WH)
 		validate_entry_type(ok)
 
 	def test_btc_entry_type_holds_btc_rows_only(self):

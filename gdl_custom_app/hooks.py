@@ -175,6 +175,7 @@ doctype_js = {
 scheduler_events = {
 	"daily": [
 		"gdl_custom_app.gdl_custom_app.doctype.btc_restriction.btc_restriction.expire_restrictions",
+		"gdl_custom_app.gdl_custom_app.doctype.btc_cash_put.btc_cash_put.expire_cash_puts",
 		"gdl_custom_app.gdl_hr.closure.close_due_separations",
 		"gdl_custom_app.gdl_project.alerts.daily",
 	],

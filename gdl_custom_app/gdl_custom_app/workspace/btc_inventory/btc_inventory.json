@@ -153,7 +153,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Restrictions",
-   "link_count": 1,
+   "link_count": 2,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -163,6 +163,17 @@
    "label": "BTC Restriction",
    "link_count": 0,
    "link_to": "BTC Restriction",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cash Put",
+   "link_count": 0,
+   "link_to": "BTC Cash Put",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link",
