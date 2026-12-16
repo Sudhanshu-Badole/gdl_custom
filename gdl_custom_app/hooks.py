@@ -44,6 +44,7 @@ add_to_apps_screen = [
 
 # include js in doctype views
 doctype_js = {
+	"Asset Movement": "public/js/gdl_asset_movement.js",
 	"Project": "public/js/gdl_project.js",
 	"Exit Interview": "public/js/gdl_exit_interview.js",
 	"Employee Separation": "public/js/gdl_employee_separation.js",

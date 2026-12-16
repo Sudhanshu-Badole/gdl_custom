@@ -4,7 +4,7 @@ import frappe
 # site restored from a backup had no "BTC Transfer" to pick and every BTC transfer was refused.
 TYPES = (
 	("BTC Transfer", "Material Transfer"),
-	("BTC Material Issue", "Material Issue"),  # the network fee of a BTC transfer
+	("BTC Issue", "Material Issue"),  # BTC issues, incl. the network fee of a BTC transfer
 )
 
 WORKSPACE = "BTC Inventory"
@@ -13,7 +13,8 @@ BTC_ROLES = ("BTC User", "BTC Manager")
 
 def execute():
 	for name, purpose in TYPES:
-		if frappe.db.exists("Stock Entry Type", name):
+		# a site that already has the issue type under its earlier name keeps that one
+		if frappe.db.exists("Stock Entry Type", name) or (name == "BTC Issue" and frappe.db.exists("Stock Entry Type", "BTC Material Issue")):
 			continue
 		frappe.get_doc({"doctype": "Stock Entry Type", "name": name, "purpose": purpose}).insert(ignore_permissions=True)
 

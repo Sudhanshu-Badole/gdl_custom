@@ -2,7 +2,7 @@
 // none of them. Server-side rules: gdl_custom_app/btc/entry_types.py (type vs rows) and btc/receipts.py.
 (() => {
 	const TRANSFER_TYPE = "BTC Transfer";
-	const ISSUE_TYPE = "BTC Material Issue"; // the network fee of a transfer
+	const ISSUE_TYPES = ["BTC Issue", "BTC Material Issue"]; // BTC issues, incl. the network fee of a transfer
 	const RECEIPT_TYPES = [
 		"BTC Mining",
 		"BTC Premium Received",
@@ -57,7 +57,7 @@
 	const template_of = (entry_type) =>
 		entry_type === TRANSFER_TYPE
 			? "transfer"
-			: entry_type === ISSUE_TYPE
+			: ISSUE_TYPES.includes(entry_type)
 				? "issue"
 				: RECEIPT_TYPES.includes(entry_type)
 					? "receipt"

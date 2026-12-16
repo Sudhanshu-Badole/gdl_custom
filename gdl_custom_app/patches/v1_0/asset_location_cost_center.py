@@ -25,8 +25,8 @@ def execute():
 					"fieldtype": "Link",
 					"label": "Target Cost Center",
 					"options": "Cost Center",
-					"fetch_from": "target_location.custom_cost_center",
-					"fetch_if_empty": 0,
+					# filled by the form script and validate(), never by fetch_from, which would overwrite a chosen value
+					"fetch_from": "",
 					"mandatory_depends_on": "eval:parent.purpose=='Transfer'",
 					"no_copy": 1,
 					"insert_after": "custom_cost_center_column",

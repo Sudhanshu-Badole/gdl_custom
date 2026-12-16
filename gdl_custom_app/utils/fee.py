@@ -14,7 +14,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from gdl_custom_app.btc.entry_types import ISSUE_TYPE
+from gdl_custom_app.btc.entry_types import ISSUE_TYPES
 from gdl_custom_app.btc.exchange import get_usd_rate
 from gdl_custom_app.utils.btc import resolve_cost_center
 
@@ -52,7 +52,7 @@ def create_fee_issue(doc, method=None):
 	issue.update(
 		{
 			# the network fee is its own BTC entry type; sites that have not created it yet keep the plain one
-			"stock_entry_type": ISSUE_TYPE if frappe.db.exists("Stock Entry Type", ISSUE_TYPE) else "Material Issue",
+			"stock_entry_type": next((t for t in ISSUE_TYPES if frappe.db.exists("Stock Entry Type", t)), "Material Issue"),
 			"purpose": "Material Issue",
 			"company": doc.company,
 			"posting_date": doc.posting_date,
