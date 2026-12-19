@@ -11,7 +11,10 @@ valuation repost. ERPNext posts the stock lines themselves under the row's cost 
 the difference between that and where the stock should sit; the net effect is that the stock account balance does
 not change, only its split by cost center. Rows between warehouses of the same cost center add nothing.
 
-BTC rows are left alone: their cost center follows the Zone (utils/btc.py).
+BTC rows work the same way but between Zones instead of warehouses: a BTC transfer usually stays in the one BTC
+warehouse, so the cost centers are the default cost centers of the From Zone and the To Zone (utils/btc.py puts the
+row itself on the To Zone's). Moving BTC from Dagapela to Head Office therefore moves its value from the Dagapela cost
+center to the Head Office one, on the same stock account.
 """
 
 import frappe
@@ -26,14 +29,14 @@ def _is_btc_row(settings, row):
 
 
 def _transfer_rows(doc):
-	"""Rows that move stock between two warehouses (BTC rows excluded)."""
+	"""Rows that move stock between two warehouses, or BTC between two zones."""
 	if doc.get("purpose") != PURPOSE:
 		return []
 	settings = frappe.get_cached_doc("GDL Setting")
 	return [
 		row
 		for row in doc.get("items") or []
-		if row.s_warehouse and row.t_warehouse and not _is_btc_row(settings, row)
+		if row.s_warehouse and row.t_warehouse
 	]
 
 
@@ -41,9 +44,24 @@ def _warehouse_cost_center(warehouse):
 	return frappe.get_cached_value("Warehouse", warehouse, "custom_cost_center")
 
 
+def _row_cost_centers(row, settings):
+	"""(source, target) cost centers of a transfer row. BTC follows the Zones, anything else the warehouses."""
+	if _is_btc_row(settings, row):
+		source = row.get("zone") and frappe.get_cached_value("Internal Zone", row.zone, "default_cost_center")
+		target = row.get("to_zone") and frappe.get_cached_value("Internal Zone", row.to_zone, "default_cost_center")
+		return (
+			source or _warehouse_cost_center(row.s_warehouse),
+			target or _warehouse_cost_center(row.t_warehouse),
+		)
+	return _warehouse_cost_center(row.s_warehouse), _warehouse_cost_center(row.t_warehouse)
+
+
 def validate_warehouse_cost_centers(doc, method=None):
 	"""Stock Entry validate: a transfer needs a cost center on both of its warehouses."""
+	settings = frappe.get_cached_doc("GDL Setting")
 	for row in _transfer_rows(doc):
+		if _is_btc_row(settings, row):
+			continue  # BTC takes its cost center from the Zone, checked in utils/btc.py
 		for warehouse in (row.s_warehouse, row.t_warehouse):
 			if not _warehouse_cost_center(warehouse):
 				frappe.throw(
@@ -58,10 +76,10 @@ def get_cost_center_gl_entries(doc, inventory_account_map):
 	"""GL lines that move the value of this Stock Entry's transfer rows between cost centers."""
 	entries = []
 	precision = doc.get_debit_field_precision()
+	settings = frappe.get_cached_doc("GDL Setting")
 
 	for row in _transfer_rows(doc):
-		source_cc = _warehouse_cost_center(row.s_warehouse)
-		target_cc = _warehouse_cost_center(row.t_warehouse)
+		source_cc, target_cc = _row_cost_centers(row, settings)
 		if not source_cc or not target_cc or source_cc == target_cc:
 			continue
 

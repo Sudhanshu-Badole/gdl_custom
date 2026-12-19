@@ -61,7 +61,7 @@ doctype_js = {
 	"Sales Invoice": "public/js/btc_cost_center.js",
 	"Delivery Note": ["public/js/btc_cost_center.js", "public/js/btc_balance.js", "public/js/btc_defaults.js"],
 	"Purchase Receipt": ["public/js/btc_cost_center.js", "public/js/btc_defaults.js"],
-	"Purchase Order": ["public/js/btc_defaults.js", "public/js/gdl_budget.js"],
+	"Purchase Order": ["public/js/btc_defaults.js", "public/js/gdl_budget.js", "public/js/gdl_warehouse_cost_center.js"],
 	"Material Request": "public/js/gdl_budget.js",
 	"Sales Order": "public/js/btc_defaults.js",
 	"Stock Reconciliation": "public/js/btc_cost_center.js",
@@ -431,6 +431,7 @@ doc_events = {
 	"Purchase Order": {
 		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
 		"validate": [
+			"gdl_custom_app.utils.warehouse_cost_center.set_row_cost_centers",
 			"gdl_custom_app.overrides.purchase_order.validate",
 			"gdl_custom_app.btc.receipts.validate_purchase_order",
 			f"{_boq}.validate",
