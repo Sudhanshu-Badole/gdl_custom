@@ -79,10 +79,10 @@ def before_insert(doc, method=None):
 
 
 def before_validate(doc, method=None):
-	for row in doc.get("payables", []):
+	for row in (doc.get("payables") or []):
 		if not row.get("custom_section"):
 			row.custom_section = DEFAULT_SECTION.get(row.reference_document_type) or SECTION_EARNED
-	for row in doc.get("receivables", []):
+	for row in (doc.get("receivables") or []):
 		if not row.get("custom_section"):
 			row.custom_section = SECTION_RECOVERIES
 
@@ -293,7 +293,7 @@ def apply_benefit_types(doc, request=None):
 	"""Add a row for every applicable benefit and recovery. Existing calculated rows are left alone."""
 	request = request or get_process_request(doc.employee)
 	separation_type = request.separation_type if request else doc.get("custom_separation_type")
-	existing = {r.custom_benefit_type for r in [*doc.get("payables", []), *doc.get("receivables", [])] if r.get("custom_benefit_type")}
+	existing = {r.custom_benefit_type for r in [*(doc.get("payables") or []), *(doc.get("receivables") or [])] if r.get("custom_benefit_type")}
 	ctx = get_formula_context(doc, request)
 
 	for benefit in applicable_benefit_types(separation_type):
@@ -317,7 +317,7 @@ def apply_benefit_types(doc, request=None):
 
 def add_statutory_items(doc):
 	"""Section D: the statutory deductions taken in the last salary slip, shown for information."""
-	if any(r.section == SECTION_STATUTORY for r in doc.get("custom_information_items", [])):
+	if any(r.section == SECTION_STATUTORY for r in (doc.get("custom_information_items") or [])):
 		return
 	slip = last_salary_slip(doc.employee)
 	if not slip:

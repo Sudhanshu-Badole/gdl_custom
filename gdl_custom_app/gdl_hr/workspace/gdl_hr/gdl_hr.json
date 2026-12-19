@@ -1,0 +1,200 @@
+{
+ "app": "gdl_custom_app",
+ "charts": [],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Employee Separation</b></span>\", \"col\": 12}}, {\"id\": \"p0\", \"type\": \"paragraph\", \"data\": {\"text\": \"Follow the steps in order. Each step opens the list for that document.\", \"col\": 12}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hs1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Step 1 \\u00b7 Nomination (once per employee, any time)</b></span>\", \"col\": 12}}, {\"id\": \"ps1\", \"type\": \"paragraph\", \"data\": {\"text\": \"The employee lists nominees whose shares total 100% and attaches the signed form. HR verifies it. Family members who are not employees are typed in by name.\", \"col\": 12}}, {\"id\": \"s10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employee Nomination\", \"col\": 3}}, {\"id\": \"sp2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hs2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Step 2 \\u00b7 Separation Request</b></span>\", \"col\": 12}}, {\"id\": \"ps2\", \"type\": \"paragraph\", \"data\": {\"text\": \"The employee submits the request. The supervisor and then the CEO approve it. The CEO's approval opens the Exit Interview. HR then acknowledges, which opens the Employee Separation.\", \"col\": 12}}, {\"id\": \"s20\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Separation Request\", \"col\": 3}}, {\"id\": \"sp3\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hs3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Step 3 \\u00b7 Employee Separation (clearance)</b></span>\", \"col\": 12}}, {\"id\": \"ps3\", \"type\": \"paragraph\", \"data\": {\"text\": \"Opened as a Draft when HR acknowledges. HR checks the clearance activities and submits it, which creates the tasks for the supervisor, reviewer, ICT, HRA and Accounts. Attach the clearance sign-off document before the last task.\", \"col\": 12}}, {\"id\": \"s30\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employee Separation\", \"col\": 3}}, {\"id\": \"s31\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clearance Tasks\", \"col\": 3}}, {\"id\": \"sp4\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hs4\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Step 4 \\u00b7 Exit Interview</b></span>\", \"col\": 12}}, {\"id\": \"ps4\", \"type\": \"paragraph\", \"data\": {\"text\": \"HR enters the date and interviewers and schedules it. The employee answers the questionnaire. HR completes the interview.\", \"col\": 12}}, {\"id\": \"s40\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Exit Interview\", \"col\": 3}}, {\"id\": \"s41\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Exit Interview Response\", \"col\": 3}}, {\"id\": \"sp5\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hs5\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Step 5 \\u00b7 Full and Final Statement</b></span>\", \"col\": 12}}, {\"id\": \"ps5\", \"type\": \"paragraph\", \"data\": {\"text\": \"HR prepares it from the Separation Request once the interview is completed, reviews the benefits and recoveries, and submits it. Finance creates the payment journal entry. On the last working day the employee is closed automatically.\", \"col\": 12}}, {\"id\": \"s50\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Full and Final Statement\", \"col\": 3}}, {\"id\": \"spz\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hrep\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Reports and setup</b></span>\", \"col\": 12}}, {\"id\": \"cr\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 6}}, {\"id\": \"cs\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 6}}]",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "users",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "GDL HR",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Separation Summary",
+   "link_count": 0,
+   "link_to": "Separation Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": "",
+   "report_ref_doctype": "Separation Request"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Nomination Gaps",
+   "link_count": 0,
+   "link_to": "Nomination Gaps",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": "",
+   "report_ref_doctype": "Employee Nomination"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Full and Final Pending",
+   "link_count": 0,
+   "link_to": "Full and Final Pending",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": "",
+   "report_ref_doctype": "Full and Final Statement"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Benefit and Recovery",
+   "link_count": 0,
+   "link_to": "Benefit and Recovery",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": "",
+   "report_ref_doctype": "Full and Final Statement"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Exit Interview Answers",
+   "link_count": 0,
+   "link_to": "Exit Interview Answers",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": "",
+   "report_ref_doctype": "Exit Interview Response"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Separation Type",
+   "link_count": 0,
+   "link_to": "Separation Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Separation Benefit Type",
+   "link_count": 0,
+   "link_to": "Separation Benefit Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Exit Interview Template",
+   "link_count": 0,
+   "link_to": "Exit Interview Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Employee Separation Template",
+   "link_count": 0,
+   "link_to": "Employee Separation Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  }
+ ],
+ "modified": "2026-12-21 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL HR",
+ "name": "GDL HR",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 60,
+ "shortcuts": [
+  {
+   "label": "Employee Nomination",
+   "link_to": "Employee Nomination",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Separation Request",
+   "link_to": "Separation Request",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Employee Separation",
+   "link_to": "Employee Separation",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Clearance Tasks",
+   "link_to": "Task",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Exit Interview",
+   "link_to": "Exit Interview",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Exit Interview Response",
+   "link_to": "Exit Interview Response",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "Full and Final Statement",
+   "link_to": "Full and Final Statement",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Grey"
+  }
+ ],
+ "title": "GDL HR",
+ "type": "Workspace",
+ "creation": "2026-12-21 10:00:00.000000"
+}

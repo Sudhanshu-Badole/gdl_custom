@@ -4,6 +4,7 @@ All data is created inside the test and rolled back, so the site is left untouch
 """
 
 import frappe
+from frappe.tests import IntegrationTestCase
 from frappe.utils import date_diff, flt
 
 from gdl_custom_app.gdl_hr import fnf
@@ -460,3 +461,15 @@ class TestReports(Phase3Base):
 		names = [r["employee"] for r in self.run_report("Nomination Gaps")]
 		self.assertEqual(names, [self.emp])
 		self.assertIn(self.other_emp, [r["employee"] for r in self.run_report("Nomination Gaps", all_employees=1)])
+
+
+class TestStatementWithoutTables(IntegrationTestCase):
+	"""A statement built without its child tables (as start_full_and_final does) must not fail in the hooks.
+	Document.get("table", []) returns None here: a falsy second argument is read as 'no filters', not a default."""
+
+	def test_hooks_cope_with_missing_tables(self):
+		doc = frappe.new_doc("Full and Final Statement")
+		for table in ("payables", "receivables", "custom_information_items"):
+			doc.__dict__.pop(table, None)
+		fnf.before_validate(doc)
+		fnf.add_statutory_items(doc)

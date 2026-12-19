@@ -34,3 +34,4 @@ gdl_custom_app.patches.v1_0.btc_transfer_issue_types
 gdl_custom_app.patches.v1_0.asset_location_cost_center
 gdl_custom_app.patches.v1_0.sales_order_rate_precision
 gdl_custom_app.patches.v1_0.asset_target_cc_no_fetch
+gdl_custom_app.patches.v1_0.hr_fnf_table_fields
