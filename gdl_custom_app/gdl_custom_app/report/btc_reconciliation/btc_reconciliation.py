@@ -43,9 +43,9 @@ def execute(filters=None):
 		{"fieldname": "wallet_qty", "label": _("Wallet-level Qty"), "fieldtype": "Float", "precision": 8, "width": 120},
 		{"fieldname": "unassigned_qty", "label": _("Unassigned Qty"), "fieldtype": "Float", "precision": 8, "width": 120},
 		{"fieldname": "usd_pool_qty", "label": _("USD Pool Qty"), "fieldtype": "Float", "precision": 8, "width": 120},
-		{"fieldname": "usd_diff", "label": _("USD Pool Difference"), "fieldtype": "Float", "width": 120},
-		{"fieldname": "usd_pool_value", "label": _("USD Pool Value"), "fieldtype": "Float", "width": 120},
-		{"fieldname": "btn_value", "label": _("BTN Stock Value"), "fieldtype": "Float", "width": 120},
+		{"fieldname": "usd_diff", "label": _("USD Pool Difference"), "fieldtype": "Float", "precision": 2, "width": 120},
+		{"fieldname": "usd_pool_value", "label": _("USD Pool Value"), "fieldtype": "Float", "precision": 2, "width": 120},
+		{"fieldname": "btn_value", "label": _("BTN Stock Value"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "status", "label": _("Status"), "fieldtype": "Data", "width": 300},
 	]
 	return columns, rows

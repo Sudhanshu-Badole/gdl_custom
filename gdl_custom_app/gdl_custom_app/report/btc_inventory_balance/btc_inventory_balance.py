@@ -47,10 +47,10 @@ def execute(filters=None):
 		{"fieldname": "qty", "label": _("BTC Quantity"), "fieldtype": "Float", "width": 130, "precision": 8},
 		{"fieldname": "restricted", "label": _("Restricted Quantity"), "fieldtype": "Float", "width": 130, "precision": 8},
 		{"fieldname": "available", "label": _("Available Quantity"), "fieldtype": "Float", "width": 130, "precision": 8},
-		{"fieldname": "btn_value", "label": _("BTN Valuation"), "fieldtype": "Currency", "width": 140},
-		{"fieldname": "btn_rate", "label": _("BTN Cost per BTC"), "fieldtype": "Currency", "width": 140},
+		{"fieldname": "btn_value", "label": _("BTN Valuation"), "fieldtype": "Currency", "precision": 2, "width": 140},
+		{"fieldname": "btn_rate", "label": _("BTN Cost per BTC"), "fieldtype": "Currency", "precision": 2, "width": 140},
 		{"fieldname": "usd_value", "label": _("USD Valuation"), "fieldtype": "Float", "width": 130, "precision": 2},
-		{"fieldname": "usd_rate", "label": _("USD Cost per BTC"), "fieldtype": "Float", "width": 130, "precision": 4},
+		{"fieldname": "usd_rate", "label": _("USD Cost per BTC"), "fieldtype": "Float", "width": 130, "precision": 2},
 		{"fieldname": "last_date", "label": _("Last Transaction"), "fieldtype": "Date", "width": 120},
 	]
 	return columns, rows

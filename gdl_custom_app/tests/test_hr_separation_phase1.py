@@ -120,6 +120,11 @@ class TestRequestRules(SeparationBase):
 		self.assertEqual(doc.notice_shortfall_days, 10)
 		self.assertEqual(doc.workflow_state, "Draft")
 
+	def test_last_working_date_defaults_to_resignation_plus_notice(self):
+		doc = self.make_request(last_working_date=None)
+		self.assertEqual(str(doc.last_working_date), str(add_days(self.today, 30)))
+		self.assertEqual(doc.notice_shortfall_days, 0)
+
 	def test_full_notice_has_no_shortfall(self):
 		doc = self.make_request()
 		self.assertEqual(doc.notice_shortfall_days, 0)

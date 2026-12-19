@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import date_diff, flt, getdate, nowdate
+from frappe.utils import add_days, date_diff, flt, getdate, nowdate
 
 # Roles that see every request and may file one for another employee.
 HR_ROLES = ("System Manager", "HR Manager", "HR User")
@@ -35,6 +35,7 @@ class SeparationRequest(Document):
 		self.set_personal_email()
 		self.validate_dates()
 		self.set_notice_days()
+		self.set_last_working_date()
 		self.set_notice_tracker()
 		self.set_obligation_flags()
 		self.set_nomination_status()
@@ -81,6 +82,11 @@ class SeparationRequest(Document):
 			self.notice_days = NOTICE_PROBATION
 		elif not self.notice_days:
 			self.notice_days = default_notice_days(self.employee)
+
+	def set_last_working_date(self):
+		"""No Last Working Date entered: it is the resignation date plus the notice days."""
+		if not self.last_working_date and self.resignation_date and self.notice_days:
+			self.last_working_date = add_days(self.resignation_date, int(self.notice_days))
 
 	def set_notice_tracker(self):
 		"""Served = days between resignation and last working date; shortfall feeds deduction D1."""

@@ -19,6 +19,9 @@ frappe.ui.form.on("Separation Request", {
 	},
 
 	refresh(frm) {
+		// the nomination status is for HR and the employee; the supervisor and the CEO do not see it
+		const show_nomination = can_see_nomination(frm);
+		frm.toggle_display(["nomination_status", "nomination_reason"], show_nomination);
 		frm.trigger("show_flags");
 		frm.trigger("full_and_final_button");
 	},
@@ -57,7 +60,7 @@ frappe.ui.form.on("Separation Request", {
 				])
 			);
 		}
-		if (frm.doc.nomination_status && frm.doc.nomination_status !== "Valid") {
+		if (can_see_nomination(frm) && frm.doc.nomination_status && frm.doc.nomination_status !== "Valid") {
 			notes.push(__("Nomination: {0}.", [frm.doc.nomination_status]));
 		}
 		frm.dashboard.clear_headline();
@@ -73,10 +76,34 @@ frappe.ui.form.on("Separation Request", {
 		});
 	},
 
-	resignation_date: calc_notice,
+	resignation_date(frm) {
+		set_last_working_date(frm);
+		calc_notice(frm);
+	},
 	last_working_date: calc_notice,
-	notice_days: calc_notice,
+	notice_days(frm) {
+		set_last_working_date(frm);
+		calc_notice(frm);
+	},
 });
+
+function can_see_nomination(frm) {
+	return (
+		[...HR_ROLES, "HRA"].some((role) => frappe.user.has_role(role)) ||
+		(frm.doc.employee_user && frm.doc.employee_user === frappe.session.user)
+	);
+}
+
+// Last Working Date = resignation date + notice days. It is only filled in for the employee: a date
+// they chose themselves (for example a shorter notice) is left alone.
+function set_last_working_date(frm) {
+	const { resignation_date, notice_days, last_working_date } = frm.doc;
+	if (!resignation_date || !notice_days) return;
+	if (last_working_date && last_working_date !== frm._auto_last_working_date) return;
+	const date = frappe.datetime.add_days(resignation_date, cint(notice_days));
+	frm._auto_last_working_date = date;
+	frm.set_value("last_working_date", date);
+}
 
 function calc_notice(frm) {
 	const { resignation_date, last_working_date, notice_days } = frm.doc;

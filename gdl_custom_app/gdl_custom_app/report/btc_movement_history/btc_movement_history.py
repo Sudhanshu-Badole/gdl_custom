@@ -51,8 +51,8 @@ def execute(filters=None):
 		{"fieldname": "qty_in", "label": _("Qty In"), "fieldtype": "Float", "precision": 8, "width": 120},
 		{"fieldname": "qty_out", "label": _("Qty Out"), "fieldtype": "Float", "precision": 8, "width": 120},
 		{"fieldname": "fee_qty", "label": _("Network Fee (BTC)"), "fieldtype": "Float", "precision": 8, "width": 120},
-		{"fieldname": "usd_cost", "label": _("USD Cost"), "fieldtype": "Float", "width": 120},
-		{"fieldname": "market_usd_rate", "label": _("Market USD Rate"), "fieldtype": "Float", "width": 120},
+		{"fieldname": "usd_cost", "label": _("USD Cost"), "fieldtype": "Float", "precision": 2, "width": 120},
+		{"fieldname": "market_usd_rate", "label": _("Market USD Rate"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "wallet_balance", "label": _("Wallet Balance After"), "fieldtype": "Float", "precision": 8, "width": 120},
 	]
 	return columns, rows
