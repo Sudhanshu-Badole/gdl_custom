@@ -78,6 +78,8 @@ class ProjectBase(IntegrationTestCase):
 		self.cwip = frappe.db.get_value(
 			"Account", {"company": COMPANY, "account_type": "Capital Work in Progress", "is_group": 0}, "name"
 		)
+		# the item group restriction of a segregation is tested on its own; these tests use their own item groups
+		frappe.db.delete("BOQ Segregation Item Group")
 		make_item_group(GROUP)
 		make_item_group(STEEL)
 		self.bush = make_item("PRJTEST-BUSH", "Square Meter", GROUP)
@@ -308,6 +310,32 @@ class TestBOQ(ProjectBase):
 		doc = act(self.make_boq(project.name), "Submit for Budget Validation", "Validate Budget")
 		with self.assertRaises(frappe.ValidationError):
 			act(doc, "Approve")
+
+	def test_boq_uom_comes_from_the_item_when_left_blank(self):
+		project = self.approved_project().name
+		boq = frappe.get_doc(
+			{
+				"doctype": "Project BOQ",
+				"project": project,
+				"segregation": "Civil",
+				"items": [{"item_code": self.bush, "qty": 2, "rate": 5}],
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(boq.items[0].uom, frappe.db.get_value("Item", self.bush, "stock_uom"))
+		self.assertEqual(boq.items[0].amount, 10)
+
+	def test_boq_items_must_be_in_the_segregation_item_groups(self):
+		project = self.approved_project().name
+		bush_group = frappe.db.get_value("Item", self.bush, "item_group")
+		other = frappe.db.get_value("Item Group", {"is_group": 0, "name": ["!=", bush_group]}, "name")
+		segregation = frappe.get_doc("BOQ Segregation", "Civil")
+		segregation.set("item_groups", [{"item_group": other}])
+		segregation.save(ignore_permissions=True)
+		with self.assertRaises(frappe.ValidationError):
+			self.make_boq(project)
+		segregation.set("item_groups", [{"item_group": bush_group}, {"item_group": other}])
+		segregation.save(ignore_permissions=True)
+		self.make_boq(project, lines=[(self.bush, "Square Meter", 1, 1)])
 
 	def test_closed_project_takes_no_boq(self):
 		project = self.make_project()

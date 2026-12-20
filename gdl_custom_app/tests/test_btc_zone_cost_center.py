@@ -80,3 +80,11 @@ class TestPurchaseOrderWarehouseCostCenter(IntegrationTestCase):
 		doc = self.po({"item_code": u.ITEM, "warehouse": u.WAREHOUSE, "cost_center": u.CC_A})
 		set_row_cost_centers(doc)
 		self.assertEqual(doc.items[0].cost_center, u.CC_A)
+
+	def test_material_request_rows_follow_the_warehouse_too(self):
+		from gdl_custom_app.utils.warehouse_cost_center import set_row_cost_centers
+
+		doc = frappe.new_doc("Material Request")
+		doc.append("items", {"item_code": "NOT-BTC", "warehouse": u.WAREHOUSE, "cost_center": u.CC_A})
+		set_row_cost_centers(doc)
+		self.assertEqual(doc.items[0].cost_center, u.CC_B)

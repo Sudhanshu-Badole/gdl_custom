@@ -1,4 +1,4 @@
-"""Purchase Order: the cost center of a row follows its warehouse (Warehouse.custom_cost_center).
+"""Purchase Order and Material Request: the cost center of a row follows its warehouse (Warehouse.custom_cost_center).
 
 Purchase Receipt rows already do (utils/btc.py). BTC rows are left to the Zone rule in btc/receipts.py, which runs
 after this and sets them from the Zone."""

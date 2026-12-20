@@ -10,9 +10,13 @@ frappe.ui.form.on("Project BOQ", {
 		}));
 		frm.set_query("cost_center", () => ({ filters: { company: frm.doc.company, is_group: 0 } }));
 		frm.set_query("task", "items", () => ({ filters: { project: frm.doc.project } }));
+		frm.set_query("item_code", "items", item_group_query(frm));
 	},
 
+	segregation: load_item_groups,
+
 	refresh(frm) {
+		if (frm._allowed_item_groups === undefined) load_item_groups(frm);
 		render_summary(frm);
 		if (frm.doc.docstatus === 0) {
 			const group = __("Get Items From");
@@ -41,7 +45,7 @@ frappe.ui.form.on("Project BOQ Detail", {
 		const row = locals[cdt][cdn];
 		if (!row.item_code) return;
 		frappe.db.get_value("Item", row.item_code, "stock_uom").then((r) => {
-			if (!row.uom && r.message) frappe.model.set_value(cdt, cdn, "uom", r.message.stock_uom);
+			if (r.message) frappe.model.set_value(cdt, cdn, "uom", r.message.stock_uom);
 		});
 	},
 	qty: update_amount,
@@ -204,4 +208,16 @@ function render_summary(frm) {
 			<th class="text-right">${__("Quantity")}</th><th class="text-right">${__("Rate")}</th>
 			<th class="text-right">${__("Amount")}</th>${extra_head}</tr></thead>
 		<tbody>${body}</tbody></table></div>`);
+}
+
+// Items can only come from the Item Groups the segregation allows (empty list: no restriction)
+function load_item_groups(frm) {
+	frm._allowed_item_groups = null;
+	if (!frm.doc.segregation) return;
+	frappe
+		.call("gdl_custom_app.gdl_project.boq.item_groups_for_segregation", { segregation: frm.doc.segregation })
+		.then((r) => (frm._allowed_item_groups = r.message || null));
+}
+function item_group_query(frm) {
+	return () => ({ filters: frm._allowed_item_groups ? { item_group: ["in", frm._allowed_item_groups] } : {} });
 }

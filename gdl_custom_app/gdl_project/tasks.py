@@ -26,6 +26,7 @@ def validate(doc, method=None):
 				frappe.bold(doc.project), _(stage.custom_project_stage)
 			)
 		)
+	validate_boq_and_milestone(doc)
 	if doc.is_milestone and not (doc.exp_end_date and doc.get("custom_responsible")):
 		frappe.throw(
 			_("A milestone needs its planned date (Expected End Date) and a Responsible person."),
@@ -42,6 +43,25 @@ def validate(doc, method=None):
 			doc.act_end_date = doc.completed_on
 	elif doc.completed_on and doc.has_value_changed("status"):
 		doc.completed_on = None  # reopened
+
+
+def validate_boq_and_milestone(doc):
+	"""The BOQ and the milestone of a task must belong to the task's own project."""
+	boq = doc.get("custom_boq")
+	if boq and frappe.db.get_value("Project BOQ", boq, "project") != doc.project:
+		frappe.throw(
+			_("BOQ {0} does not belong to project {1}.").format(frappe.bold(boq), frappe.bold(doc.project))
+		)
+	milestone = doc.get("custom_milestone")
+	if not milestone:
+		return
+	if milestone == doc.name:
+		frappe.throw(_("A task cannot be its own milestone."))
+	project, is_milestone = frappe.db.get_value("Task", milestone, ["project", "is_milestone"])
+	if project != doc.project or not is_milestone:
+		frappe.throw(
+			_("{0} is not a milestone of project {1}.").format(frappe.bold(milestone), frappe.bold(doc.project))
+		)
 
 
 def on_update(doc, method=None):

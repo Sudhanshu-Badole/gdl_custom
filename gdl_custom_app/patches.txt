@@ -35,3 +35,7 @@ gdl_custom_app.patches.v1_0.asset_location_cost_center
 gdl_custom_app.patches.v1_0.sales_order_rate_precision
 gdl_custom_app.patches.v1_0.asset_target_cc_no_fetch
 gdl_custom_app.patches.v1_0.hr_fnf_table_fields
+gdl_custom_app.patches.v1_0.project_tab_order_task_links
+gdl_custom_app.patches.v1_0.boq_segregation_item_groups
+gdl_custom_app.patches.v1_0.stock_transit_final_warehouse
+gdl_custom_app.patches.v1_0.hr_promotion_setup

@@ -384,3 +384,13 @@
 		},
 	});
 })();
+
+// Task: the BOQ and the milestone are picked from the task's own project
+frappe.ui.form.on("Task", {
+	setup(frm) {
+		frm.set_query("custom_boq", () => ({ filters: { project: frm.doc.project || "" } }));
+		frm.set_query("custom_milestone", () => ({
+			filters: { project: frm.doc.project || "", is_milestone: 1, name: ["!=", frm.doc.name || ""] },
+		}));
+	},
+});

@@ -38,7 +38,9 @@ def allowed_warehouses(user=None):
 def _header_and_rows(doc):
 	"""(source warehouses, target warehouses) used on the document; blanks dropped."""
 	sources = {doc.get("from_warehouse")} | {r.get("s_warehouse") for r in doc.get("items") or []}
-	targets = {doc.get("to_warehouse")} | {r.get("t_warehouse") for r in doc.get("items") or []}
+	targets = {doc.get("to_warehouse"), doc.get("custom_final_target_warehouse")} | {
+		r.get("t_warehouse") for r in doc.get("items") or []
+	}
 	return sources - {None, ""}, targets - {None, ""}
 
 
@@ -49,6 +51,9 @@ def validate(doc, method=None):
 		return
 	sources, targets = _header_and_rows(doc)
 	checked = sources if doc.get("purpose") == "Material Transfer" else sources | targets
+	if doc.get("outgoing_stock_entry"):
+		# receiving a transit transfer: the receiver takes the goods out of the Transit warehouse
+		checked = {w for w in checked if frappe.get_cached_value("Warehouse", w, "warehouse_type") != "Transit"}
 	for warehouse in sorted(checked - set(allowed)):
 		frappe.throw(
 			_("You are not permitted to use Warehouse {0} in a {1}.").format(
@@ -69,6 +74,8 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 	if doc.get("purpose") == "Material Transfer":
 		if ptype in READ_ONLY:
 			return bool(touched & set(allowed))  # either side may look at it
+		if doc.get("outgoing_stock_entry"):  # receiving a transit transfer: the receiving side acts
+			return bool((targets | sources) & set(allowed))
 		return not sources or bool(sources & set(allowed))  # only the source side may change it
 	return touched <= set(allowed)
 
@@ -82,6 +89,7 @@ def get_permission_query_conditions(user=None):
 	return (
 		f"(`tabStock Entry`.owner = {frappe.db.escape(user)}"
 		f" or `tabStock Entry`.from_warehouse in ({names}) or `tabStock Entry`.to_warehouse in ({names})"
+		f" or `tabStock Entry`.custom_final_target_warehouse in ({names})"
 		f" or exists (select 1 from `tabStock Entry Detail` sed where sed.parent = `tabStock Entry`.name"
 		f" and (sed.s_warehouse in ({names}) or sed.t_warehouse in ({names}))))"
 	)

@@ -24,9 +24,43 @@ def set_line_values(doc, require_qty=True):
 			frappe.throw(_("Row {0}: Quantity and Unit Rate cannot be negative.").format(row.idx))
 		if require_qty and flt(row.qty) <= 0:
 			frappe.throw(_("Row {0}: Quantity must be greater than zero.").format(row.idx))
+		if not row.get("uom") and row.get("item_code"):
+			row.uom = frappe.get_cached_value("Item", row.item_code, "stock_uom")
 		row.amount = flt(flt(row.qty) * flt(row.rate), row.precision("amount"))
 		total += row.amount
 	doc.total_amount = total
+	validate_item_groups(doc)
+
+
+def get_allowed_item_groups(segregation):
+	"""The Item Groups a segregation allows, with all their sub-groups; None when it has no restriction."""
+	if not segregation:
+		return None
+	groups = frappe.get_all("BOQ Segregation Item Group", filters={"parent": segregation}, pluck="item_group")
+	allowed = set()
+	for group in groups:
+		lft, rgt = frappe.db.get_value("Item Group", group, ["lft", "rgt"])
+		allowed.update(frappe.get_all("Item Group", filters={"lft": [">=", lft], "rgt": ["<=", rgt]}, pluck="name"))
+	return sorted(allowed) or None
+
+
+@frappe.whitelist()
+def item_groups_for_segregation(segregation):
+	return get_allowed_item_groups(segregation)
+
+
+def validate_item_groups(doc):
+	allowed = get_allowed_item_groups(doc.get("segregation"))
+	if not allowed:
+		return
+	for row in doc.items:
+		group = row.get("item_group") or frappe.get_cached_value("Item", row.item_code, "item_group")
+		if group not in allowed:
+			frappe.throw(
+				_("Row {0}: {1} is in Item Group {2}, which {3} does not allow.").format(
+					row.idx, frappe.bold(row.item_code), frappe.bold(group), frappe.bold(doc.segregation)
+				)
+			)
 
 
 def validate_project(doc):

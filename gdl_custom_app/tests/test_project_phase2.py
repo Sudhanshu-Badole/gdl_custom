@@ -263,6 +263,21 @@ class TestTasks(Phase2Base):
 			)
 		)
 
+	def test_task_boq_and_milestone_belong_to_the_task_project(self):
+		project = self.live_project().name
+		other = self.live_project().name
+		boq = self.make_boq(project)
+		milestone = self.make_task(project, is_milestone=1, custom_responsible="Administrator", exp_end_date=add_days(TODAY, 5))
+		task = self.make_task(project, custom_boq=boq.name, custom_milestone=milestone.name)
+		self.assertEqual((task.custom_boq, task.custom_milestone), (boq.name, milestone.name))
+		with self.assertRaises(frappe.ValidationError):
+			self.make_task(other, custom_boq=boq.name)
+		with self.assertRaises(frappe.ValidationError):
+			self.make_task(other, custom_milestone=milestone.name)
+		plain = self.make_task(project)
+		with self.assertRaises(frappe.ValidationError):  # not flagged as a milestone
+			self.make_task(project, custom_milestone=plain.name)
+
 	def test_completion_dates_and_stage_status_kept(self):
 		project = self.live_project()
 		task = self.make_task(project.name)

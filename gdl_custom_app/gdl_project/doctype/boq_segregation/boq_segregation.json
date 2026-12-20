@@ -12,7 +12,9 @@
   "cost_category",
   "default_asset_item",
   "column_break_1",
-  "description"
+  "description",
+  "item_groups_section",
+  "item_groups"
  ],
  "fields": [
   {
@@ -55,11 +57,23 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "item_groups_section",
+   "fieldtype": "Section Break",
+   "label": "Item Groups"
+  },
+  {
+   "fieldname": "item_groups",
+   "fieldtype": "Table",
+   "label": "Allowed Item Groups",
+   "options": "BOQ Segregation Item Group",
+   "description": "A BOQ or BOQ Template of this segregation can only use items of these Item Groups (and their sub-groups). Leave empty for no restriction."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-21 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "GDL Project",
  "name": "BOQ Segregation",

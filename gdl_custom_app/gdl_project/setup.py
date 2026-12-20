@@ -397,7 +397,7 @@ def project_fields():
 			"fieldname": "custom_planning_tab",
 			"label": "Planning & Progress",
 			"fieldtype": "Tab Break",
-			"insert_after": "custom_stakeholders",
+			"insert_after": "custom_boq_html",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
@@ -427,7 +427,7 @@ def project_fields():
 			"fieldname": "custom_boq_tab",
 			"label": "BOQ",
 			"fieldtype": "Tab Break",
-			"insert_after": "custom_progress_history",
+			"insert_after": "custom_budget_html",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
@@ -440,7 +440,7 @@ def project_fields():
 			"fieldname": "custom_budget_tab",
 			"label": "Budget & Cost",
 			"fieldtype": "Tab Break",
-			"insert_after": "custom_boq_html",
+			"insert_after": "custom_stakeholders",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
@@ -453,7 +453,7 @@ def project_fields():
 			"fieldname": "custom_issues_tab",
 			"label": "Issues & Risks",
 			"fieldtype": "Tab Break",
-			"insert_after": "custom_budget_html",
+			"insert_after": "custom_progress_history",
 			"depends_on": "eval:doc.custom_is_gdl_project",
 		},
 		{
@@ -523,6 +523,22 @@ def task_fields():
 			"insert_after": "priority",
 			"in_standard_filter": 1,
 			"description": "Assigned the task; reminders and escalations go to this person.",
+		},
+		{
+			"fieldname": "custom_boq",
+			"label": "BOQ",
+			"fieldtype": "Link",
+			"options": "Project BOQ",
+			"insert_after": "custom_responsible",
+			"description": "The BOQ of the project this task delivers.",
+		},
+		{
+			"fieldname": "custom_milestone",
+			"label": "Milestone",
+			"fieldtype": "Link",
+			"options": "Task",
+			"insert_after": "custom_boq",
+			"description": "The milestone (a task of this project marked as Milestone) this task belongs to.",
 		},
 		{
 			"fieldname": "custom_remarks",

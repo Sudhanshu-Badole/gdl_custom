@@ -46,6 +46,7 @@ add_to_apps_screen = [
 doctype_js = {
 	"Asset Movement": "public/js/gdl_asset_movement.js",
 	"Project": "public/js/gdl_project.js",
+	"Task": "public/js/gdl_project.js",
 	"Exit Interview": "public/js/gdl_exit_interview.js",
 	"Employee Separation": "public/js/gdl_employee_separation.js",
 	"Full and Final Statement": "public/js/gdl_full_and_final.js",
@@ -57,12 +58,13 @@ doctype_js = {
 		"public/js/gdl_stock_access.js",
 		"public/js/btc_partner.js",
 		"public/js/btc_stock_entry_template.js",
+		"public/js/gdl_transit.js",
 	],
 	"Sales Invoice": "public/js/btc_cost_center.js",
 	"Delivery Note": ["public/js/btc_cost_center.js", "public/js/btc_balance.js", "public/js/btc_defaults.js"],
 	"Purchase Receipt": ["public/js/btc_cost_center.js", "public/js/btc_defaults.js"],
 	"Purchase Order": ["public/js/btc_defaults.js", "public/js/gdl_budget.js", "public/js/gdl_warehouse_cost_center.js"],
-	"Material Request": "public/js/gdl_budget.js",
+	"Material Request": ["public/js/gdl_budget.js", "public/js/gdl_warehouse_cost_center.js"],
 	"Sales Order": "public/js/btc_defaults.js",
 	"Stock Reconciliation": "public/js/btc_cost_center.js",
 	"Item": "public/js/item_code.js",
@@ -178,6 +180,7 @@ scheduler_events = {
 		"gdl_custom_app.gdl_custom_app.doctype.btc_restriction.btc_restriction.expire_restrictions",
 		"gdl_custom_app.gdl_custom_app.doctype.btc_cash_put.btc_cash_put.expire_cash_puts",
 		"gdl_custom_app.gdl_hr.closure.close_due_separations",
+		"gdl_custom_app.gdl_hr.promotion.send_reminders",
 		"gdl_custom_app.gdl_project.alerts.daily",
 	],
 }
@@ -353,6 +356,7 @@ doc_events = {
 			"gdl_custom_app.btc.transfers.validate_transfer",
 			"gdl_custom_app.utils.cost_center_transfer.validate_warehouse_cost_centers",
 			"gdl_custom_app.btc.partners.validate",
+			"gdl_custom_app.utils.transit.validate",
 			"gdl_custom_app.utils.stock_access.validate",
 			"gdl_custom_app.utils.stock_access.default_row_cost_center",
 			"gdl_custom_app.utils.fee.validate_fee",
@@ -362,6 +366,7 @@ doc_events = {
 		"before_submit": "gdl_custom_app.btc.transfers.validate_availability",
 		"on_submit": [
 			"gdl_custom_app.btc.receipts.post_usd_ledger",
+			"gdl_custom_app.utils.transit.notify_arrival",
 			"gdl_custom_app.btc.transfers.create_restrictions",
 			"gdl_custom_app.utils.fee.create_fee_issue",
 		],
@@ -410,6 +415,8 @@ doc_events = {
 		"before_validate": "gdl_custom_app.gdl_hr.separation.fill_clearance_checklist",
 		"validate": "gdl_custom_app.gdl_hr.separation.refresh_notice_tracker",
 	},
+	"Employee": {"validate": "gdl_custom_app.gdl_hr.promotion.validate"},
+	"Employee Promotion": {"on_submit": "gdl_custom_app.gdl_hr.promotion.on_promotion_submit"},
 	"Exit Interview": {
 		"validate": "gdl_custom_app.gdl_hr.exit_interview.validate_exit_interview",
 		"on_update": "gdl_custom_app.gdl_hr.exit_interview.on_exit_interview_update",
@@ -451,6 +458,7 @@ doc_events = {
 	"Material Request": {
 		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
 		"validate": [
+			"gdl_custom_app.utils.warehouse_cost_center.set_row_cost_centers",
 			"gdl_custom_app.gdl_budget.integration.validate_material_request",
 			f"{_boq}.validate",
 			f"{_cc}.validate",
