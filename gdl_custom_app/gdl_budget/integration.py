@@ -32,6 +32,11 @@ def _po_amount(row):
 	return flt(row.base_net_amount) * engine.po_row_outstanding_fraction(row)
 
 
+def validate_purchase_order_limit(doc, method=None):
+	"""The one-time purchase limit applies when the order is saved, not only when it is submitted."""
+	engine.check_one_time_limit(doc)
+
+
 def check_purchase_order(doc, method=None):
 	"""Primary commitment control point: runs before submission with the allocation rows locked."""
 	engine.check_one_time_limit(doc)

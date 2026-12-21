@@ -439,6 +439,7 @@ doc_events = {
 		"before_validate": [f"{_boq}.before_validate", f"{_cc}.before_validate"],
 		"validate": [
 			"gdl_custom_app.utils.warehouse_cost_center.set_row_cost_centers",
+			"gdl_custom_app.gdl_budget.integration.validate_purchase_order_limit",
 			"gdl_custom_app.overrides.purchase_order.validate",
 			"gdl_custom_app.btc.receipts.validate_purchase_order",
 			f"{_boq}.validate",

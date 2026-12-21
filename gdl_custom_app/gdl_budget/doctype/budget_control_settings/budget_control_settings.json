@@ -141,14 +141,16 @@
   {
    "fieldname": "one_time_purchase_limit",
    "fieldtype": "Currency",
-   "label": "One-time Purchase Limit (per cost center)",
-   "default": "50000"
+   "label": "One-time Purchase Limit",
+   "default": "50000",
+   "description": "A Purchase Order of a user with the PO FARM role cannot be above this amount. Users without the role are not limited."
   },
   {
    "fieldname": "exempt_cost_centers",
    "fieldtype": "Table",
    "label": "Exempt Cost Centers",
-   "options": "Budget Control Exempt Cost Center"
+   "options": "Budget Control Exempt Cost Center",
+   "description": "No longer used: the PO FARM role decides who is limited."
   }
  ],
  "index_web_pages_for_search": 1,

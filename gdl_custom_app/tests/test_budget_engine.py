@@ -269,12 +269,36 @@ class TestPurchaseOrderControl(BudgetBase):
 		self.allocation()
 		self.settings.enable_one_time_limit = 1
 		self.settings.one_time_purchase_limit = 50_000
-		self.settings.set("exempt_cost_centers", [{"cost_center": self.cc2}])
 		self.settings.save()
-		with self.assertRaises(frappe.ValidationError):
-			integration.check_purchase_order(self.po("BUDTEST-PO-1", 60_000))
-		po = self.po("BUDTEST-PO-2", 60_000, cost_center=self.cc2)
-		engine.check_one_time_limit(po)  # exempt cost center, no exception
+		with mock.patch.object(engine, "is_po_farm_user", return_value=True):
+			with self.assertRaises(frappe.ValidationError):
+				integration.check_purchase_order(self.po("BUDTEST-PO-1", 60_000))
+			engine.check_one_time_limit(self.po("BUDTEST-PO-2", 50_000))  # the limit itself is allowed
+		# a purchaser without the PO FARM role is not limited, whatever the amount
+		with mock.patch.object(engine, "is_po_farm_user", return_value=False):
+			engine.check_one_time_limit(self.po("BUDTEST-PO-3", 60_000))
+
+	def test_limit_is_checked_when_the_order_is_saved(self):
+		hooks = frappe.get_hooks("doc_events")["Purchase Order"]["validate"]
+		self.assertIn("gdl_custom_app.gdl_budget.integration.validate_purchase_order_limit", hooks)
+		self.settings.enable_one_time_limit = 1
+		self.settings.one_time_purchase_limit = 50_000
+		self.settings.save()
+		with mock.patch.object(engine, "is_po_farm_user", return_value=True):
+			with self.assertRaises(frappe.ValidationError):
+				integration.validate_purchase_order_limit(self.po("BUDTEST-PO-4", 100_000))
+
+	def test_po_farm_role_decides_who_is_limited(self):
+		po = frappe.new_doc("Purchase Order")
+		with mock.patch.object(frappe, "get_roles", return_value=["PO FARM"]):
+			frappe.set_user("Guest")
+			try:
+				self.assertTrue(engine.is_po_farm_user(po))
+			finally:
+				frappe.set_user("Administrator")
+		with mock.patch.object(frappe, "get_roles", return_value=["Purchase User"]):
+			self.assertFalse(engine.is_po_farm_user(po))
+		self.assertFalse(engine.is_po_farm_user(po))  # Administrator holds every role but is never limited
 
 	def test_monthly_control_uses_cumulative_budget(self):
 		self.allocation(1_200_000)  # 100,000 a month; the current month's cumulative budget is at most 1.2m

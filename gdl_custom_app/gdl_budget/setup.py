@@ -12,6 +12,7 @@ ROLES = (
 	"Finance Officer",
 	"Finance Manager",
 	"Department Head",
+	"PO FARM",  # limited to the one-time purchase limit; users without it can raise larger Purchase Orders
 )
 
 CATEGORIES = (

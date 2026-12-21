@@ -374,30 +374,36 @@ def check_budget(doc, amounts, mode, label, on_date, lock=False):
 		frappe.throw("<br><br>".join(stops), title=_("Budget Exceeded"))
 
 
+PO_FARM_ROLE = "PO FARM"
+
+
+def is_po_farm_user(po):
+	"""The one-time limit is for the farm purchasers: the users with the PO FARM role. Whoever creates a Purchase
+	Order without that role (Head Office, Administrator) is not limited."""
+	user = po.owner if not po.is_new() and po.get("owner") else frappe.session.user
+	return user != "Administrator" and PO_FARM_ROLE in frappe.get_roles(user)
+
+
 def check_one_time_limit(po):
-	"""Per-cost-center one-time purchase limit for Purchase Orders (exempt: e.g. Central Stores)."""
+	"""A Purchase Order of a PO FARM user cannot be above the one-time purchase limit. Users without that role are
+	not limited."""
 	settings = get_settings()
 	if not cint(settings.budget_control) or not cint(settings.enable_one_time_limit):
 		return
 	limit = flt(settings.one_time_purchase_limit)
 	if not limit or effective_mode(settings, settings.purchase_order_validation) == MODE_IGNORE:
 		return
-	exempt = {r.cost_center for r in settings.exempt_cost_centers}
-	totals = {}
-	for row in po.items:
-		cost_center = row.cost_center or po.get("cost_center")
-		if cost_center and cost_center not in exempt:
-			totals[cost_center] = totals.get(cost_center, 0) + flt(row.base_net_amount)
-	currency = get_company_currency(po.company)
-	over = [
-		_("Purchase Order value for {0} Cost Center is {1} {2}, which exceeds the one-time purchase limit of {1} {3}.").format(
-			frappe.bold(cc), currency, f"{amount:,.2f}", f"{limit:,.2f}"
+	if not is_po_farm_user(po):
+		return
+	total = sum(flt(row.base_net_amount) for row in po.items)
+	if total > limit + 1e-6:
+		currency = get_company_currency(po.company)
+		frappe.throw(
+			_("Purchase Order value is {0} {1}, which exceeds the one-time purchase limit of {0} {2} for your role.").format(
+				currency, f"{total:,.2f}", f"{limit:,.2f}"
+			),
+			title=_("One-time Purchase Limit Exceeded"),
 		)
-		for cc, amount in totals.items()
-		if amount > limit + 1e-6
-	]
-	if over:
-		frappe.throw("<br>".join(over), title=_("One-time Purchase Limit Exceeded"))
 
 
 # --------------------------------------------------------------------------------------------------------------
