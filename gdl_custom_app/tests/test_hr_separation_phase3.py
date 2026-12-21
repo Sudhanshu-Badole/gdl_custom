@@ -470,3 +470,19 @@ class TestStatementWithoutTables(IntegrationTestCase):
 			doc.__dict__.pop(table, None)
 		fnf.before_validate(doc)
 		fnf.add_statutory_items(doc)
+
+
+class TestOpenDocuments(IntegrationTestCase):
+	def test_open_expense_claims_and_advances_are_listed(self):
+		from unittest import mock
+
+		doc = frappe.new_doc("Full and Final Statement")
+		doc.employee = "E260038"
+		claim = frappe._dict(name="EXP-X", payable_account="Creditors", grand_total=100, total_amount_reimbursed=0, total_advance_amount=0)
+		advance = frappe._dict(name="ADV-X", advance_account="Advances", paid_amount=1000, claimed_amount=100, return_amount=0)
+		real = frappe.get_all
+		fake = {"Expense Claim": [claim], "Employee Advance": [advance]}
+		with mock.patch.object(fnf.frappe, "get_all", side_effect=lambda dt, *a, **k: fake[dt] if dt in fake else real(dt, *a, **k)):
+			fnf.add_open_documents(doc)
+		self.assertEqual([(r.reference_document, r.amount) for r in doc.payables], [("EXP-X", 100)])
+		self.assertEqual([(r.reference_document, r.amount) for r in doc.receivables], [("ADV-X", 900)])

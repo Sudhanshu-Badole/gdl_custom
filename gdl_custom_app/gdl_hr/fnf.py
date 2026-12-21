@@ -74,6 +74,7 @@ def before_insert(doc, method=None):
 	check_exit_interview(request)
 	link_request(doc, request)
 	drop_empty_placeholders(doc)
+	add_open_documents(doc)
 	apply_benefit_types(doc, request)
 	add_statutory_items(doc)
 
@@ -129,6 +130,52 @@ def drop_empty_placeholders(doc):
 	Each needs a reference document, so drop the ones that point at nothing; HR adds a row for a real document."""
 	for table in ("payables", "receivables"):
 		doc.set(table, [r for r in doc.get(table) if r.reference_document or flt(r.amount)])
+
+
+def add_open_documents(doc):
+	"""HRMS only adds empty rows. Add the employee's real open documents: approved Expense Claims still to be paid
+	(payable) and Employee Advances not yet claimed or returned (recovery)."""
+	listed = {(r.reference_document_type, r.reference_document) for t in ("payables", "receivables") for r in doc.get(t)}
+	claims = frappe.get_all(
+		"Expense Claim",
+		filters={"employee": doc.employee, "docstatus": 1, "approval_status": "Approved"},
+		fields=["name", "payable_account", "grand_total", "total_amount_reimbursed", "total_advance_amount"],
+		order_by="posting_date",
+	)
+	for c in claims:
+		amount = flt(c.grand_total) - flt(c.total_amount_reimbursed) - flt(c.total_advance_amount)
+		if amount > 0 and ("Expense Claim", c.name) not in listed:
+			doc.append(
+				"payables",
+				{
+					"component": "Expense Claim",
+					"reference_document_type": "Expense Claim",
+					"reference_document": c.name,
+					"account": c.payable_account,
+					"amount": amount,
+					"status": "Unsettled",
+				},
+			)
+	advances = frappe.get_all(
+		"Employee Advance",
+		filters={"employee": doc.employee, "docstatus": 1},
+		fields=["name", "advance_account", "paid_amount", "claimed_amount", "return_amount"],
+		order_by="posting_date",
+	)
+	for a in advances:
+		amount = flt(a.paid_amount) - flt(a.claimed_amount) - flt(a.return_amount)
+		if amount > 0 and ("Employee Advance", a.name) not in listed:
+			doc.append(
+				"receivables",
+				{
+					"component": "Employee Advance",
+					"reference_document_type": "Employee Advance",
+					"reference_document": a.name,
+					"account": a.advance_account,
+					"amount": amount,
+					"status": "Unsettled",
+				},
+			)
 
 
 def link_request(doc, request):
