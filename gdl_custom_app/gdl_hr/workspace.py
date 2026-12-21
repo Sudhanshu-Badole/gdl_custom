@@ -81,6 +81,7 @@ def _apply():
 		build_tenure_sidebar()
 	build_tenure_site_layer()
 	build_my_separation()
+	build_my_separation_site_layer()
 	frappe.clear_cache()
 
 
@@ -95,9 +96,19 @@ def header(i, text, size="h5"):
 	return block("header", i, text=f'<span class="{size}"><b>{text}</b></span>')
 
 
+def tenure_workspace_module(ws):
+	"""Keep the module HRMS gave the workspace. Newer HRMS uses a module called Tenure, and the app screen finds the
+	Tenure tile through it; forcing another module hides the tile. A module that does not exist (an old local
+	copy) falls back to HR."""
+	for module in (frappe.db.get_value("Sidebar", "Tenure", "module") if frappe.db.exists("DocType", "Sidebar") else None, ws.module):
+		if module and frappe.db.exists("Module Def", module):
+			return module
+	return "HR"
+
+
 def build_tenure():
 	ws = frappe.get_doc("Workspace", "Tenure")
-	ws.module = "HR"  # HRMS' own module for this workspace
+	ws.module = tenure_workspace_module(ws)
 	content = [
 		block("number_card", "nc1", number_card_name="New Hires (This Year)", col=4),
 		block("number_card", "nc2", number_card_name="Employee Exits (This Year)", col=4),
@@ -173,28 +184,67 @@ def separation_sidebar_items():
 	return rows
 
 
-def build_tenure_site_layer():
-	"""Newer Frappe (16.5x) builds the sidebar from the 'Sidebar' doctype and the site's 'Custom Sidebar' layer, not
-	from 'Workspace Sidebar'. Add the separation links to Tenure's site layer; the layer survives app updates."""
-	if not frappe.db.exists("DocType", "Custom Sidebar"):
-		return  # older Frappe: build_tenure_sidebar() did the work
+def tenure_module():
 	module = None
 	if frappe.db.exists("DocType", "Sidebar") and frappe.db.exists("Sidebar", "Tenure"):
 		module = frappe.db.get_value("Sidebar", "Tenure", "module")
-	module = module or frappe.db.get_value("Workspace", "Tenure", "module")
+	return module or frappe.db.get_value("Workspace", "Tenure", "module")
+
+
+def add_site_layer_items(module, rows, drop=()):
+	"""Newer Frappe (16.5x) builds the sidebar from the 'Sidebar' doctype and the site's 'Custom Sidebar' layer, not
+	from 'Workspace Sidebar'. Replace the rows this app added to the module's site layer; the layer survives app
+	updates and other rows are kept. A row with hidden=1 hides an item the module already lists; `drop` names links
+	this app added earlier and no longer wants."""
+	if not frappe.db.exists("DocType", "Custom Sidebar"):
+		return False  # older Frappe: the Workspace Sidebar did the work
 	if not module or not frappe.db.exists("Module Def", module):
-		return
+		return False
 	name = frappe.db.get_value("Custom Sidebar", {"module": module, "user": ["in", ["", None]]})
 	doc = frappe.get_doc("Custom Sidebar", name) if name else frappe.new_doc("Custom Sidebar")
 	if not name:
 		doc.module = module
-	kept = [r.as_dict() for r in doc.get("sidebar_items") or [] if not r.added]
-	for row in kept:
+	ours = {(r["type"], r.get("link_to") or r["label"]) for r in rows}
+	kept = []
+	for row in doc.get("sidebar_items") or []:
+		if (row.type, row.link_to or row.label) in ours:
+			continue  # re-added below
+		if row.added and row.link_to in drop:
+			continue
+		row = row.as_dict()
 		for key in ("name", "parent", "parentfield", "parenttype", "idx", "creation", "modified", "owner", "modified_by"):
 			row.pop(key, None)
-	doc.set("sidebar_items", kept + [{**row, "added": 1} for row in separation_sidebar_items()])
+		kept.append(row)
+	doc.set("sidebar_items", kept + [{**row, "added": 0 if row.get("hidden") else 1} for row in rows])
 	doc.flags.ignore_permissions = True
 	doc.save()
+	return True
+
+
+def build_tenure_site_layer():
+	add_site_layer_items(tenure_module(), separation_sidebar_items())
+
+
+MY_SEPARATION_LINKS = (
+	("Separation Request", "Separation Request"),
+	("Checklist", "Employee Separation"),
+	("Exit Interview", "Exit Interview"),
+	("Exit Questionnaire", "Exit Interview Response"),
+)
+MY_SEPARATION_HIDDEN = ("Separation Type", "Employee Nomination")
+
+
+def build_my_separation_site_layer():
+	"""My Separation's menu on Frappe 16.5x: its module's own doctypes only, so add the HRMS ones (Exit Interview)."""
+	module = frappe.db.get_value("Workspace", "My Separation", "module")
+	rows = [
+		{"type": "Link", "label": label, "link_to": doctype, "link_type": "DocType"} for label, doctype in MY_SEPARATION_LINKS
+	]
+	rows += [
+		{"type": "Link", "label": doctype, "link_to": doctype, "link_type": "DocType", "hidden": 1}
+		for doctype in MY_SEPARATION_HIDDEN
+	]
+	add_site_layer_items(module, rows, drop=MY_SEPARATION_HIDDEN)
 
 
 # ---- My Separation (employees and supervisors) ------------------------------------------------------------------
@@ -256,7 +306,6 @@ def build_my_separation():
 		sidebar_item(label="Separation Request", link_to="Separation Request", link_type="DocType", type="Link"),
 		sidebar_item(label="Checklist", link_to="Employee Separation", link_type="DocType", type="Link"),
 		sidebar_item(label="Exit Interview", link_to="Exit Interview", link_type="DocType", type="Link"),
-		sidebar_item(label="Nomination", link_to="Employee Nomination", link_type="DocType", type="Link"),
 	]
 	if frappe.db.exists("Workspace Sidebar", "My Separation"):
 		sb = frappe.get_doc("Workspace Sidebar", "My Separation")

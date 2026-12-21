@@ -62,13 +62,15 @@ def create_exit_interview(request):
 
 
 def validate_exit_interview(doc, method=None):
-	"""Part I band, the data HR needs to schedule, and the completion rule for interviews from this process."""
+	"""Part I band, the date HR needs to send the survey, and the completion rule for interviews from this process."""
 	doc.custom_service_band = service_band(doc.date_of_joining, doc.relieving_date)
+	if not doc.get("employee_status"):
+		doc.employee_status = "Exit Confirmed"  # the field is read only: the employee is separating
 	if not doc.get("custom_separation_request"):
 		return  # an interview HR opened by hand keeps the standard behaviour
 
-	if doc.status == "Scheduled" and not (doc.date and doc.interviewers):
-		frappe.throw(_("Enter the interview Date and the Interviewers before scheduling."))
+	if doc.status == "Scheduled" and not doc.date:
+		frappe.throw(_("Enter the Date by which the employee should answer before scheduling."))
 	if doc.get("custom_response") and not doc.is_new() and doc.has_value_changed("custom_template"):
 		frappe.throw(
 			_("The questionnaire was already sent with another template. Delete {0} before choosing a different one.").format(
@@ -177,8 +179,8 @@ def notify_employee(interview, response, user):
 				recipients=recipients,
 				subject=subject,
 				message=_(
-					"Dear {0},<br><br>Your exit interview is scheduled for {1}. Please complete the confidential "
-					'exit questionnaire before then: <a href="{2}">open the questionnaire</a>. Only HR can read '
+					"Dear {0},<br><br>Please complete the confidential exit questionnaire by {1}: "
+					' <a href="{2}">open the questionnaire</a>. Only HR can read '
 					"your answers.<br><br>Human Resources"
 				).format(interview.employee_name, frappe.format(interview.date, {"fieldtype": "Date"}), link),
 				reference_doctype=response.doctype,

@@ -19,6 +19,11 @@ class ExitInterviewResponse(Document):
 			if row.mandatory and not (row.answer or "").strip():
 				frappe.throw(_("Please answer: \"{0}\"").format(row.question))
 
+	def on_submit(self):
+		"""The employee's submission completes the exit interview: there is nothing else for HR to do first."""
+		if self.exit_interview and frappe.db.get_value("Exit Interview", self.exit_interview, "docstatus") == 0:
+			frappe.db.set_value("Exit Interview", self.exit_interview, "status", "Completed")
+
 	# ---- validation -----------------------------------------------------------------
 
 	def validate_requester(self):

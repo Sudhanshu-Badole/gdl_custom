@@ -29,7 +29,6 @@ class Phase2Base(SeparationBase):
 		frappe.set_user(self.users["hr"])
 		interview.reload()
 		interview.date = add_days(self.today, 5)
-		interview.append("interviewers", {"user": self.users["hr"]})
 		interview.status = "Scheduled"
 		interview.save()
 		interview.reload()
@@ -75,7 +74,7 @@ class TestExitInterview(Phase2Base):
 		self.assertEqual(create_exit_interview(request), request.exit_interview)
 		self.assertEqual(frappe.db.count("Exit Interview", {"employee": self.emp, "docstatus": ["!=", 2]}), 1)
 
-	def test_scheduling_needs_date_and_interviewers(self):
+	def test_scheduling_needs_a_date_but_no_interviewers(self):
 		interview = self.exit_interview(self.approved())
 		frappe.set_user(self.users["hr"])
 		interview.status = "Scheduled"

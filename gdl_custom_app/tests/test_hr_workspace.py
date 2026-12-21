@@ -27,7 +27,7 @@ class TestHRWorkspace(IntegrationTestCase):
 		self.assertEqual({r.role for r in frappe.get_doc("Workspace", "Tenure").roles}, set(workspace.HR_ROLES))
 		self.assertEqual([r.role for r in frappe.get_doc("Workspace", "My Separation").roles], ["Employee"])
 		self.assertEqual(
-			self.labels("My Separation"), ["Home", "Separation Request", "Checklist", "Exit Interview", "Nomination"]
+			self.labels("My Separation"), ["Home", "Separation Request", "Checklist", "Exit Interview"]
 		)
 
 	def test_the_separate_gdl_hr_page_is_gone_and_apply_can_repeat(self):

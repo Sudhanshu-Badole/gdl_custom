@@ -12,7 +12,7 @@ NOMINATION_WORKFLOW = "Employee Nomination Approval"
 
 CUSTOM_FIELDS = {
 	"Exit Interview": [
-		{"fieldname": "custom_method", "label": "Method", "fieldtype": "Select", "options": "\nIn-person\nVirtual", "insert_after": "date"},
+		{"fieldname": "custom_method", "label": "Method", "fieldtype": "Select", "options": "\nIn-person\nVirtual", "insert_after": "date", "hidden": 1},
 		{"fieldname": "custom_service_band", "label": "Years of Service", "fieldtype": "Data", "read_only": 1, "insert_after": "date_of_joining"},
 		{"fieldname": "custom_process_section", "label": "Separation Process", "fieldtype": "Section Break", "insert_after": "interview_summary"},
 		{"fieldname": "custom_separation_request", "label": "Separation Request", "fieldtype": "Link", "options": "Separation Request", "read_only": 1, "no_copy": 1, "insert_after": "custom_process_section"},
@@ -234,36 +234,6 @@ NOMINATION_LINK = '<p><a href="{{ frappe.utils.get_url_to_form(doc.doctype, doc.
 
 # (name, doctype, event, condition, subject, intro, document-field recipients, role recipients)
 NOTIFICATIONS = (
-	(
-		"Employee Nomination - Submitted",
-		NOMINATION,
-		"Value Change",
-		'doc.workflow_state == "Submitted"',
-		"Nomination from {{ doc.employee_name }} awaits verification",
-		"An employee submitted their nomination. Please check the nominees, the shares and the signed form.",
-		[],
-		["HR Manager"],
-	),
-	(
-		"Employee Nomination - Verified",
-		NOMINATION,
-		"Value Change",
-		'doc.workflow_state == "Verified"',
-		"Your nomination has been verified",
-		"HR verified your nomination. No further action is needed.",
-		["employee_user"],
-		[],
-	),
-	(
-		"Employee Nomination - Returned",
-		NOMINATION,
-		"Value Change",
-		'doc.workflow_state == "Draft" and doc.remarks',
-		"Your nomination was returned for correction",
-		"HR returned your nomination. See the Remarks, correct it and submit it again.<br>{{ doc.remarks }}",
-		["employee_user"],
-		[],
-	),
 	(
 		"Exit Interview Response - Submitted",
 		"Exit Interview Response",

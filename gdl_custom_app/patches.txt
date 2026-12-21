@@ -44,3 +44,8 @@ gdl_custom_app.patches.v1_0.separation_in_tenure
 gdl_custom_app.patches.v1_0.exit_interview_template_choice
 gdl_custom_app.patches.v1_0.tenure_site_sidebar
 gdl_custom_app.patches.v1_0.clearance_tick_list
+gdl_custom_app.patches.v1_0.separation_ceo_alert
+gdl_custom_app.patches.v1_0.remove_nomination_notifications
+gdl_custom_app.patches.v1_0.my_separation_site_sidebar
+gdl_custom_app.patches.v1_0.exit_interview_survey_only
+gdl_custom_app.patches.v1_0.exit_interview_final_decision
