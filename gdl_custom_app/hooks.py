@@ -112,6 +112,9 @@ doctype_js = {
 # ------------
 
 # before_install = "gdl_custom_app.install.before_install"
+# HRMS rewrites its workspaces on update: put the separation steps back in Tenure
+after_migrate = ["gdl_custom_app.gdl_hr.workspace.apply"]
+
 # after_install = "gdl_custom_app.install.after_install"
 
 # Uninstallation
