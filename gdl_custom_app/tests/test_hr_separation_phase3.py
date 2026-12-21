@@ -326,6 +326,10 @@ class TestSubmitRules(Phase3Base):
 			}
 		).insert(ignore_permissions=True).submit()
 		es = frappe.get_doc("Employee Separation", request.employee_separation)
+		for row in es.activities:
+			row.custom_cleared = 1
+		es.custom_clearance_attachment = "/files/signoff.pdf"
+		es.save(ignore_permissions=True)
 		es.submit()
 		return es
 
@@ -346,10 +350,8 @@ class TestSubmitRules(Phase3Base):
 	def test_blocked_while_a_clearance_item_is_open(self):
 		request = self.acknowledged()
 		es = self.submit_separation(request)
-		tasks = frappe.get_all("Employee Boarding Activity", filters={"parent": es.name, "task": ["is", "set"]}, pluck="task")
-		frappe.db.set_value("Employee Separation", es.name, "custom_clearance_attachment", "/files/signoff.pdf")
-		for task in tasks[:-1]:
-			frappe.db.set_value("Task", task, "status", "Completed")
+		last = frappe.get_all("Employee Boarding Activity", filters={"parent": es.name}, pluck="name")[-1]
+		frappe.db.set_value("Employee Boarding Activity", last, "custom_cleared", 0)
 		doc = self.statement(request)
 		self.settle_all(doc)
 		with self.assertRaises(frappe.ValidationError):
@@ -359,9 +361,6 @@ class TestSubmitRules(Phase3Base):
 	def test_submits_when_clearance_is_complete(self):
 		request = self.acknowledged()
 		es = self.submit_separation(request)
-		tasks = frappe.get_all("Employee Boarding Activity", filters={"parent": es.name, "task": ["is", "set"]}, pluck="task")
-		for task in tasks:
-			frappe.db.set_value("Task", task, "status", "Completed")
 		doc = self.statement(request)
 		self.settle_all(doc)
 		doc.submit()
@@ -380,8 +379,6 @@ class TestSubmitRules(Phase3Base):
 		make_benefit("T NoAccount", fnf.SECTION_BENEFITS, "100")
 		request = self.acknowledged()
 		es = self.submit_separation(request)
-		for task in frappe.get_all("Employee Boarding Activity", filters={"parent": es.name, "task": ["is", "set"]}, pluck="task"):
-			frappe.db.set_value("Task", task, "status", "Completed")
 		doc = self.statement(request)
 		self.settle_all(doc)
 		with self.assertRaises(frappe.ValidationError) as ctx:
@@ -400,7 +397,7 @@ class TestAccessAndPrint(Phase3Base):
 		self.assertFalse(frappe.has_permission("Full and Final Statement", "read", doc=doc, user=self.users["emp"]))
 
 	def test_hr_manager_can_submit_the_employee_separation(self):
-		"""Submitting creates the clearance tasks; HRMS alone lets only a System Manager do it."""
+		"""HRMS alone lets only a System Manager submit it."""
 		self.assertTrue(frappe.has_permission("Employee Separation", "submit", user=self.users["hr"]))
 		self.assertFalse(frappe.has_permission("Employee Separation", "submit", user=self.users["emp"]))
 

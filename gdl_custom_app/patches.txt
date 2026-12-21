@@ -42,3 +42,5 @@ gdl_custom_app.patches.v1_0.hr_promotion_setup
 gdl_custom_app.patches.v1_0.po_farm_role
 gdl_custom_app.patches.v1_0.separation_in_tenure
 gdl_custom_app.patches.v1_0.exit_interview_template_choice
+gdl_custom_app.patches.v1_0.tenure_site_sidebar
+gdl_custom_app.patches.v1_0.clearance_tick_list

@@ -374,49 +374,58 @@ class TestClosure(SeparationBase):
 
 
 class TestClearanceAttachment(SeparationBase):
-	def submitted_separation(self):
-		doc = self.to_hr_acknowledged(self.make_request())
+	"""Clearance is a tick list: every item ticked and the sign-off attached before the separation is submitted."""
+
+	def draft_separation(self):
 		frappe.set_user("Administrator")
-		holiday_list = frappe.db.get_value("Holiday List", {"from_date": ["<=", self.today]}, ["name", "from_date"], as_dict=True)
-		if not holiday_list:
-			self.skipTest("no Holiday List covering today")
-		hl = frappe.get_doc(
+		return frappe.get_doc(
 			{
-				"doctype": "Holiday List Assignment",
-				"applicable_for": "Employee",
-				"assigned_to": self.emp,
-				"holiday_list": holiday_list.name,
-				"from_date": holiday_list.from_date,
+				"doctype": "Employee Separation",
+				"employee": self.emp,
+				"boarding_begins_on": self.today,
+				"resignation_letter_date": self.today,
+				"notify_users_by_email": 0,
 			}
 		).insert(ignore_permissions=True)
-		hl.submit()
-		es = frappe.get_doc("Employee Separation", doc.employee_separation)
+
+	def test_cannot_submit_with_open_items(self):
+		es = self.draft_separation()
+		es.custom_clearance_attachment = "/files/signoff.pdf"
+		for row in es.activities[:-1]:
+			row.custom_cleared = 1
+		es.save()
+		with self.assertRaises(frappe.ValidationError) as ctx:
+			es.submit()
+		self.assertIn("Tick every clearance item", str(ctx.exception))
+
+	def test_cannot_submit_without_the_attachment(self):
+		es = self.draft_separation()
+		for row in es.activities:
+			row.custom_cleared = 1
+		es.save()
+		with self.assertRaises(frappe.ValidationError) as ctx:
+			es.submit()
+		self.assertIn("Sign-off", str(ctx.exception))
+
+	def test_submits_when_ticked_and_attached_without_creating_tasks(self):
+		es = self.draft_separation()
+		es.custom_clearance_attachment = "/files/signoff.pdf"
+		for row in es.activities:
+			row.custom_cleared = 1
+		es.save()
+		self.assertTrue(all(r.custom_cleared_by and r.custom_cleared_on for r in es.activities))
 		es.submit()
 		es.reload()
-		tasks = frappe.get_all(
-			"Employee Boarding Activity", filters={"parent": es.name, "task": ["is", "set"]}, pluck="task"
-		)
-		return es, tasks
+		self.assertEqual(es.docstatus, 1)
+		self.assertFalse(es.project)
+		self.assertFalse([r.task for r in es.activities if r.task])
 
-	def complete(self, task):
-		t = frappe.get_doc("Task", task)
-		t.status = "Completed"
-		t.save(ignore_permissions=True)
-
-	def test_last_task_needs_attachment(self):
-		es, tasks = self.submitted_separation()
-		self.assertEqual(len(tasks), 9)
-		for task in tasks[:-1]:
-			self.complete(task)  # earlier tasks are free to complete
+	def test_only_hr_can_tick(self):
+		es = self.draft_separation()
+		frappe.set_user(self.users["emp"])
+		es.activities[0].custom_cleared = 1
 		with self.assertRaises(frappe.ValidationError):
-			self.complete(tasks[-1])
-
-	def test_last_task_completes_with_attachment(self):
-		es, tasks = self.submitted_separation()
-		frappe.db.set_value("Employee Separation", es.name, "custom_clearance_attachment", "/files/signoff.pdf")
-		for task in tasks:
-			self.complete(task)
-		self.assertEqual(frappe.db.count("Task", {"name": ["in", tasks], "status": "Completed"}), 9)
+			es.save(ignore_permissions=True)
 
 
 class TestNotifications(SeparationBase):

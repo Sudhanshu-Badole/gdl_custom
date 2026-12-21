@@ -416,7 +416,11 @@ doc_events = {
 	"Stock Reconciliation": {"validate": _btc},
 	"Employee Separation": {
 		"before_validate": "gdl_custom_app.gdl_hr.separation.fill_clearance_checklist",
-		"validate": "gdl_custom_app.gdl_hr.separation.refresh_notice_tracker",
+		"validate": [
+			"gdl_custom_app.gdl_hr.separation.refresh_notice_tracker",
+			"gdl_custom_app.gdl_hr.separation.track_clearance_ticks",
+		],
+		"before_submit": "gdl_custom_app.gdl_hr.separation.require_all_cleared",
 	},
 	"Employee": {"validate": "gdl_custom_app.gdl_hr.promotion.validate"},
 	"Employee Promotion": {"on_submit": "gdl_custom_app.gdl_hr.promotion.on_promotion_submit"},
@@ -499,6 +503,7 @@ override_doctype_class = {
 	"Asset": "gdl_custom_app.overrides.asset.CustomAsset",
 	"Stock Entry": "gdl_custom_app.overrides.stock_entry.CustomStockEntry",
 	"Sales Invoice": "gdl_custom_app.overrides.sales_invoice.CustomSalesInvoice",
+	"Employee Separation": "gdl_custom_app.overrides.employee_separation.CustomEmployeeSeparation",
 }
 
 # Zone / Wallet are Inventory Dimensions (they generate the zone/wallet

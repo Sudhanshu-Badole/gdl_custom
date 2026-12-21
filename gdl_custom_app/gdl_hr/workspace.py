@@ -25,8 +25,8 @@ STEPS = (
 	),
 	(
 		"Step 3 · Employee Separation (clearance checklist)",
-		"Opened as a Draft when HR acknowledges. HR checks the clearance list and submits it, which gives each "
-		"clearance to the person responsible. The last one needs the clearance document attached.",
+		"Opened as a Draft when HR acknowledges. HR ticks each clearance item as it is cleared, attaches the "
+		"clearance sign-off document and submits. Submit is refused until every item is ticked.",
 		[("Employee Separation", "Employee Separation", "DocType")],
 	),
 	(
@@ -79,6 +79,7 @@ def _apply():
 		build_tenure()
 	if frappe.db.exists("Workspace Sidebar", "Tenure"):
 		build_tenure_sidebar()
+	build_tenure_site_layer()
 	build_my_separation()
 	frappe.clear_cache()
 
@@ -155,6 +156,45 @@ def build_tenure_sidebar():
 	sb.set("items", items)
 	sb.flags.ignore_permissions = True
 	sb.save()
+
+
+def separation_sidebar_items():
+	"""The separation links as sidebar rows: section breaks and indented links."""
+	rows = [{"type": "Section Break", "label": "Separation", "icon": "log-out", "link_type": "DocType"}]
+	for _title, _desc, links in STEPS:
+		for label, link_to, kind in links:
+			rows.append({"type": "Link", "label": label, "link_to": link_to, "link_type": kind, "child": 1})
+	rows.append({"type": "Section Break", "label": "Separation Reports", "icon": "chart-bar", "link_type": "DocType"})
+	for report, _ref in SEPARATION_REPORTS:
+		rows.append({"type": "Link", "label": report, "link_to": report, "link_type": "Report", "child": 1})
+	rows.append({"type": "Section Break", "label": "Separation Setup", "icon": "settings", "link_type": "DocType"})
+	for label, kind in SEPARATION_SETUP:
+		rows.append({"type": "Link", "label": label, "link_to": label, "link_type": kind, "child": 1})
+	return rows
+
+
+def build_tenure_site_layer():
+	"""Newer Frappe (16.5x) builds the sidebar from the 'Sidebar' doctype and the site's 'Custom Sidebar' layer, not
+	from 'Workspace Sidebar'. Add the separation links to Tenure's site layer; the layer survives app updates."""
+	if not frappe.db.exists("DocType", "Custom Sidebar"):
+		return  # older Frappe: build_tenure_sidebar() did the work
+	module = None
+	if frappe.db.exists("DocType", "Sidebar") and frappe.db.exists("Sidebar", "Tenure"):
+		module = frappe.db.get_value("Sidebar", "Tenure", "module")
+	module = module or frappe.db.get_value("Workspace", "Tenure", "module")
+	if not module or not frappe.db.exists("Module Def", module):
+		return
+	name = frappe.db.get_value("Custom Sidebar", {"module": module, "user": ["in", ["", None]]})
+	doc = frappe.get_doc("Custom Sidebar", name) if name else frappe.new_doc("Custom Sidebar")
+	if not name:
+		doc.module = module
+	kept = [r.as_dict() for r in doc.get("sidebar_items") or [] if not r.added]
+	for row in kept:
+		for key in ("name", "parent", "parentfield", "parenttype", "idx", "creation", "modified", "owner", "modified_by"):
+			row.pop(key, None)
+	doc.set("sidebar_items", kept + [{**row, "added": 1} for row in separation_sidebar_items()])
+	doc.flags.ignore_permissions = True
+	doc.save()
 
 
 # ---- My Separation (employees and supervisors) ------------------------------------------------------------------

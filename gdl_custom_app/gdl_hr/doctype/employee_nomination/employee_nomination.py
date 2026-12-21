@@ -101,3 +101,37 @@ def has_permission(doc, ptype=None, user=None):
 	if doc.is_new() or not doc.name:
 		return True
 	return user in (doc.owner, doc.get("employee_user"))
+
+
+RELATIONSHIP = {
+	"Spouse": "Spouse",
+	"Father": "Parent",
+	"Mother": "Parent",
+	"Son": "Child",
+	"Daughter": "Child",
+	"Sister": "Sibling",
+	"Brother": "Sibling",
+	"Others": "Other",
+}
+
+
+@frappe.whitelist()
+def get_master_nominees(employee):
+	"""Nominees already recorded on the Employee master (Separation Beneficiaries), shaped as nomination rows."""
+	if not frappe.has_permission("Employee", "read", employee):
+		frappe.throw(_("You are not permitted to read Employee {0}.").format(employee), frappe.PermissionError)
+	rows = frappe.get_all(
+		"Nominee",
+		filters={"parent": employee, "parenttype": "Employee", "parentfield": "custom_beneficiaries", "nominee": "Separation Beneficiaries"},
+		fields=["name1", "cid", "relation", "share"],
+		order_by="idx",
+	)
+	return [
+		{
+			"nominee_name": r.name1,
+			"cid_no": r.cid,
+			"relationship": RELATIONSHIP.get(r.relation) or "Other",
+			"share_percent": r.share,
+		}
+		for r in rows
+	]

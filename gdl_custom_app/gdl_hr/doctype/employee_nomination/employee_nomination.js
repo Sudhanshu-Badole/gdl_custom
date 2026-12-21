@@ -26,6 +26,25 @@ frappe.ui.form.on("Employee Nomination", {
 		}
 	},
 
+	employee(frm) {
+		// a new nomination starts from the nominees already on the Employee master
+		if (!frm.is_new() || !frm.doc.employee || (frm.doc.nominees || []).length) return;
+		frappe
+			.xcall("gdl_custom_app.gdl_hr.doctype.employee_nomination.employee_nomination.get_master_nominees", {
+				employee: frm.doc.employee,
+			})
+			.then((rows) => {
+				if (!rows || !rows.length) return;
+				rows.forEach((row) => frm.add_child("nominees", row));
+				frm.refresh_field("nominees");
+				frm.set_value(
+					"total_share",
+					Math.round(rows.reduce((sum, r) => sum + (r.share_percent || 0), 0) * 100) / 100
+				);
+				frappe.show_alert({ message: __("Nominees loaded from the Employee master. Check them before saving."), indicator: "blue" });
+			});
+	},
+
 	refresh(frm) {
 		frm.dashboard.clear_headline();
 		if (frm.doc.total_share && frm.doc.total_share !== 100) {

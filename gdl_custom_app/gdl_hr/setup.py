@@ -23,6 +23,11 @@ SEPARATION_TYPES = (
 )
 
 CUSTOM_FIELDS = {
+	"Employee Boarding Activity": [
+		{"fieldname": "custom_cleared", "label": "Cleared", "fieldtype": "Check", "insert_after": "activity_name", "in_list_view": 1, "description": "HR ticks the item once it is cleared."},
+		{"fieldname": "custom_cleared_by", "label": "Cleared By", "fieldtype": "Data", "read_only": 1, "insert_after": "custom_cleared"},
+		{"fieldname": "custom_cleared_on", "label": "Cleared On", "fieldtype": "Date", "read_only": 1, "insert_after": "custom_cleared_by"},
+	],
 	"Employee": [
 		{"fieldname": "custom_reviewer", "label": "Reviewer", "fieldtype": "Link", "options": "Employee", "insert_after": "reports_to"},
 		{"fieldname": "custom_exit_obligations_section", "label": "Exit Obligations", "fieldtype": "Section Break", "insert_after": "reason_for_leaving"},

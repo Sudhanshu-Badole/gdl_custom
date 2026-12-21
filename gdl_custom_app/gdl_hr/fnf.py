@@ -144,7 +144,7 @@ def link_request(doc, request):
 
 
 def open_clearance_items(employee_separation):
-	"""Names of clearance activities whose task is not completed. A separation that is not submitted has none done."""
+	"""Names of clearance activities that are not ticked (or, on older records, whose task is not completed). A separation that is not submitted has none done."""
 	if not employee_separation:
 		return [_("the Employee Separation record has not been created")]
 	es = frappe.db.get_value("Employee Separation", employee_separation, "docstatus")
@@ -153,12 +153,13 @@ def open_clearance_items(employee_separation):
 	activities = frappe.get_all(
 		"Employee Boarding Activity",
 		filters={"parent": employee_separation, "parenttype": "Employee Separation"},
-		fields=["activity_name", "task"],
+		fields=["activity_name", "task", "custom_cleared"],
 	)
 	open_items = []
 	for row in activities:
+		# ticked on the form, or (separations from before the tick list) its task is completed
 		status = row.task and frappe.db.get_value("Task", row.task, "status")
-		if status != "Completed":
+		if not row.custom_cleared and status != "Completed":
 			open_items.append(row.activity_name)
 	return open_items
 

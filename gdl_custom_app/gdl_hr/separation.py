@@ -1,11 +1,12 @@
 """Employee Separation extension: create it from an approved request, keep the notice tracker, and
-require the clearance sign-off attachment before the last clearance task is completed."""
+keep the clearance as a tick list that must be complete, with the sign-off attached, before it is submitted."""
 
 import frappe
 from frappe import _
 from frappe.utils import date_diff, flt, getdate, nowdate
 
 CLEARANCE_TEMPLATE = "GDL Clearance"
+CLEARANCE_ROLES = ("System Manager", "HR Manager", "HR User", "HRA")
 DEMISE_ACTIVITY = "Clearance signed off outside the system (demise): upload the sign-off document"
 
 # Activities whose owner is a person on the employee record, not a role.
@@ -155,3 +156,31 @@ def require_clearance_attachment(doc, method=None):
 				es.name
 			)
 		)
+
+
+def track_clearance_ticks(doc, method=None):
+	"""Employee Separation validate: only HR ticks a clearance item; the tick records who and when."""
+	if doc.docstatus != 0:
+		return
+	before = doc.get_doc_before_save()
+	was = {r.name: r.get("custom_cleared") for r in (before.get("activities") if before else []) or []}
+	for row in doc.get("activities") or []:
+		ticked = bool(row.get("custom_cleared"))
+		if ticked == bool(was.get(row.name)):
+			continue
+		if not set(CLEARANCE_ROLES) & set(frappe.get_roles()):
+			frappe.throw(_("Only HR can tick or untick a clearance item."))
+		row.custom_cleared_by = frappe.session.user if ticked else None
+		row.custom_cleared_on = nowdate() if ticked else None
+
+
+def require_all_cleared(doc, method=None):
+	"""Employee Separation before_submit: every clearance item ticked and the sign-off document attached."""
+	open_items = [r.activity_name for r in doc.get("activities") or [] if not r.get("custom_cleared")]
+	if open_items:
+		frappe.throw(
+			_("Tick every clearance item before submitting. Still open:<br>{0}").format("<br>".join(open_items)),
+			title=_("Clearance Open"),
+		)
+	if not doc.get("custom_clearance_attachment"):
+		frappe.throw(_("Attach the Clearance Sign-off Document before submitting."), title=_("Sign-off Missing"))
