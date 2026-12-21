@@ -229,3 +229,28 @@ def build_my_separation():
 		)
 		sb.flags.ignore_permissions = True
 		sb.insert()
+	build_my_separation_icon()
+
+
+def build_my_separation_icon():
+	"""The tile on the Frappe HR app screen: employees do not see Tenure any more, so My Separation needs its own."""
+	values = {
+		"label": "My Separation",
+		"icon_type": "Link",
+		"link_type": "Workspace Sidebar",
+		"link_to": "My Separation",
+		"parent_icon": "Frappe HR" if frappe.db.exists("Desktop Icon", "Frappe HR") else None,
+		"logo_url": "/assets/hrms/icons/desktop_icons/employee_lifecycle.svg",
+		"standard": 0,
+		"hidden": 0,
+		"roles": [{"role": "Employee"}],
+	}
+	if frappe.db.exists("Desktop Icon", "My Separation"):
+		icon = frappe.get_doc("Desktop Icon", "My Separation")
+		icon.update(values)
+		icon.flags.ignore_permissions = True
+		icon.save()
+	else:
+		icon = frappe.get_doc({"doctype": "Desktop Icon", **values})
+		icon.flags.ignore_permissions = True
+		icon.insert()

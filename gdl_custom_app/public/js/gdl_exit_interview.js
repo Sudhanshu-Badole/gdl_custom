@@ -1,5 +1,8 @@
 // Exit Interview (GDL): HR opens the employee's confidential questionnaire from the interview.
 frappe.ui.form.on("Exit Interview", {
+	setup(frm) {
+		frm.set_query("custom_template", () => ({ filters: { is_active: 1 } }));
+	},
 	refresh(frm) {
 		if (frm.doc.custom_separation_request) {
 			// the GDL questionnaire replaces HRMS's emailed web form for interviews from this process

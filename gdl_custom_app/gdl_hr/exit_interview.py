@@ -69,6 +69,14 @@ def validate_exit_interview(doc, method=None):
 
 	if doc.status == "Scheduled" and not (doc.date and doc.interviewers):
 		frappe.throw(_("Enter the interview Date and the Interviewers before scheduling."))
+	if doc.get("custom_response") and not doc.is_new() and doc.has_value_changed("custom_template"):
+		frappe.throw(
+			_("The questionnaire was already sent with another template. Delete {0} before choosing a different one.").format(
+				frappe.bold(doc.custom_response)
+			)
+		)
+	if doc.status == "Scheduled" and not doc.get("custom_template"):
+		doc.custom_template = get_template()  # shows HR which questions will be sent
 
 	if doc.status == "Completed":
 		answered = doc.get("custom_response") and frappe.db.get_value(
@@ -92,7 +100,7 @@ def on_exit_interview_update(doc, method=None):
 
 def create_response(interview):
 	user = frappe.db.get_value("Employee", interview.employee, "user_id")
-	template_name = get_template()
+	template_name = get_template(interview)
 	if not template_name:
 		frappe.msgprint(_("No active Exit Interview Template found. The employee was not sent a questionnaire."), indicator="orange")
 		return None
@@ -130,7 +138,11 @@ def create_response(interview):
 	return response.name
 
 
-def get_template():
+def get_template(interview=None):
+	"""The questions for this interview: the template HR chose on it, else the default (GDL Exit Interview)."""
+	chosen = interview and interview.get("custom_template")
+	if chosen:
+		return chosen
 	return frappe.db.get_value("Exit Interview Template", TEMPLATE_NAME, "name") or frappe.db.get_value(
 		"Exit Interview Template", {"is_active": 1}, "name", order_by="creation"
 	)
