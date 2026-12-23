@@ -159,10 +159,31 @@ def get_cost_entries(projects, exclude=None):
 	)
 
 
-def get_commitments(projects, exclude=None):
-	"""Open amounts of submitted, not closed Purchase Orders of the projects."""
+def get_expense_commitments(projects, exclude=None):
+	"""Submitted Project Expenses whose Journal Entry is not posted yet: they will become actual cost."""
 	if not projects:
 		return []
+	return frappe.db.sql(
+		"""select p.project, d.cost_category, p.posting_date as date, d.amount,
+			'Project Expense' as voucher_type, p.name as voucher_no
+		from `tabProject Expense Item` d
+			join `tabProject Expense` p on p.name = d.parent
+			left join `tabJournal Entry` j on j.name = p.journal_entry
+		where p.docstatus = 1 and p.project in %(projects)s and ifnull(j.docstatus, 0) != 1
+			and p.name != %(ex_name)s""",
+		{"projects": tuple(projects), "ex_name": exclude[1] if exclude and exclude[0] == "Project Expense" else ""},
+		as_dict=True,
+	)
+
+
+def get_commitments(projects, exclude=None):
+	"""Open amounts of submitted, not closed Purchase Orders of the projects, and of Project Expenses not booked yet."""
+	if not projects:
+		return []
+	return _purchase_commitments(projects, exclude) + get_expense_commitments(projects, exclude)
+
+
+def _purchase_commitments(projects, exclude=None):
 	project = _project_expr("d", "p")
 	return frappe.db.sql(
 		f"""select {project} as project, d.custom_cost_category as cost_category, p.transaction_date as date,

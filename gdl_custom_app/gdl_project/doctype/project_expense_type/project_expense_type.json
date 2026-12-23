@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Project",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "creation": "2026-12-24 10:00:00.000000",
+ "name": "Project Expense Type",
+ "autoname": "field:expense_type_name",
+ "description": "A kind of project expense (TADA, Forest Clearance, Misc ...). Shared by all projects.",
+ "field_order": [
+  "expense_type_name",
+  "cost_category",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "expense_type_name",
+   "fieldtype": "Data",
+   "label": "Expense Type",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_category",
+   "fieldtype": "Link",
+   "options": "Project Cost Category",
+   "label": "Budget Category",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The budget line this expense is checked against."
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Projects Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Projects User",
+   "read": 1,
+   "create": 1,
+   "write": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

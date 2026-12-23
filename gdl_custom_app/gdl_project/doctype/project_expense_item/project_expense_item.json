@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GDL Project",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "creation": "2026-12-24 10:00:00.000000",
+ "name": "Project Expense Item",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "expense_type",
+  "cost_category",
+  "description",
+  "amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "expense_type",
+   "fieldtype": "Link",
+   "options": "Project Expense Type",
+   "label": "Expense Type",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_category",
+   "fieldtype": "Link",
+   "options": "Project Cost Category",
+   "label": "Budget Category",
+   "fetch_from": "expense_type.cost_category",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Company:company:default_currency"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}
