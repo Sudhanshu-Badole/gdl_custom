@@ -61,9 +61,9 @@
    "fieldname": "change",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Change",
+   "label": "Change (+/−)",
    "options": "Company:company:default_currency",
-   "read_only": 1
+   "read_only": 0
   },
   {
    "fieldname": "budget_item",

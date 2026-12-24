@@ -249,13 +249,16 @@
 			? `${link("Project Budget", b.budget, __("Open Budget"))} ·
 				<a class="small gdl-new" data-doctype="Project Budget Revision" data-budget="${esc(b.budget)}" href="#">${__("Revise Budget")}</a>`
 			: `<button class="btn btn-xs btn-default gdl-new" data-doctype="Project Budget">${__("New Project Budget")}</button>`;
+		const expenses = `${list_link("Project Expense", { project: frm.doc.name }, __("Project Expenses"))} ·
+			<a class="small gdl-new" data-doctype="Project Expense" href="#">${__("New Project Expense")}</a>`;
 		const report = (name, label) =>
 			`<a class="small" href="/app/query-report/${encodeURIComponent(name)}?project=${encodeURIComponent(frm.doc.name)}">${label}</a>`;
 		const row = (r, bold) => {
 			const color = r.revised && r.used_percent > 100 ? "red" : r.revised && r.used_percent >= 90 ? "orange" : "";
 			const wrap = (v) => (bold ? `<b>${v}</b>` : v);
 			return `<tr><td>${wrap(esc(r.category || __("Total")))}</td>
-				<td class="text-right">${wrap(fmt(r.original))}</td><td class="text-right">${wrap(fmt(r.revised))}</td>
+				<td class="text-right">${wrap(fmt(r.original))}</td>
+				<td class="text-right">${Math.abs(flt(r.revised) - flt(r.original)) < 0.005 ? '<span class="text-muted">—</span>' : wrap(fmt(r.revised))}</td>
 				<td class="text-right">${wrap(fmt(r.actual))}</td><td class="text-right">${wrap(fmt(r.committed))}</td>
 				<td class="text-right">${wrap(fmt(r.remaining))}</td>
 				<td class="text-right" style="${color ? `color: var(--${color}-600)` : ""}">${wrap(r.used_percent + "%")}</td></tr>`;
@@ -265,13 +268,13 @@
 			: `<tr><td colspan="7" class="text-muted">${__("No budget or cost yet.")}</td></tr>`;
 		return `<div style="margin: 10px 0">
 			<div class="flex justify-between align-center" style="margin-bottom: 8px">
-				<b>${__("Budget vs Actual by Cost Category")}</b><span>${actions}</span></div>
+				<b>${__("Budget vs Actual by Cost Category")}</b><span>${actions} · ${expenses}</span></div>
 			<table class="table table-bordered table-sm" style="font-size: 12px"><thead><tr>
 				<th>${__("Cost Category")}</th><th class="text-right">${__("Original")}</th>
 				<th class="text-right">${__("Revised")}</th><th class="text-right">${__("Actual")}</th>
 				<th class="text-right">${__("Committed")}</th><th class="text-right">${__("Remaining")}</th>
 				<th class="text-right">${__("Used")}</th></tr></thead><tbody>${body}</tbody></table>
-			<div class="small text-muted">${__("Used = actual cost + open purchase orders. Remaining = revised budget − used.")}</div>
+			<div class="small text-muted">${__("Used = actual cost + open purchase orders and unbooked project expenses. Remaining = budget − used. Revised is shown only for lines that were revised.")}</div>
 			<div style="margin-top: 6px">${report("Project Budget Utilization", __("Budget Utilization by Fiscal Year"))} ·
 				${report("BOQ vs Actual", __("BOQ vs Actual"))} · ${report("Project Procurement Status", __("Procurement Status"))}</div>
 			</div>`;
@@ -351,6 +354,7 @@
 				frm.add_custom_button(__("Project BOQ"), () => create("Project BOQ"), __("Create"));
 				frm.add_custom_button(__("Task"), () => create("Task"), __("Create"));
 				frm.add_custom_button(__("Project Budget"), () => create("Project Budget"), __("Create"));
+				frm.add_custom_button(__("Project Expense"), () => create("Project Expense"), __("Create"));
 				frm.add_custom_button(__("Issue / Risk"), () => create("Project Issue"), __("Create"));
 			}
 		},

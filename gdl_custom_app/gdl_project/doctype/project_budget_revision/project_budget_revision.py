@@ -41,12 +41,14 @@ class ProjectBudgetRevision(Document):
 			if key in seen:
 				frappe.throw(_("Row {0}: {1} / {2} appears twice.").format(row.idx, *key))
 			seen.add(key)
-			if flt(row.revised_amount) < 0:
-				frappe.throw(_("Row {0}: the revised amount cannot be negative.").format(row.idx))
 			line = lines.get(key)
 			row.current_amount = flt(line.revised_amount) if line else 0
 			row.budget_item = line.name if line else None
 			row.is_new_line = 0 if line else 1
+			if flt(row.revised_amount) == flt(row.current_amount) and flt(row.change):
+				row.revised_amount = flt(row.current_amount) + flt(row.change)  # an increase / decrease was entered
+			if flt(row.revised_amount) < 0:
+				frappe.throw(_("Row {0}: the revised amount cannot be negative.").format(row.idx))
 			row.change = flt(row.revised_amount) - flt(row.current_amount)
 		self.items = [row for row in self.items if flt(row.change)]  # unchanged lines are left out
 		if not self.items:

@@ -16,15 +16,25 @@ frappe.ui.form.on("Project Budget Revision", {
 });
 
 frappe.ui.form.on("Project Budget Revision Item", {
+	// enter either the new total (Revised Amount) or the increase / decrease (Change): the other follows
 	revised_amount(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		frappe.model.set_value(cdt, cdn, "change", flt(row.revised_amount) - flt(row.current_amount));
-		frm.set_value(
-			"total_change",
-			(frm.doc.items || []).reduce((s, d) => s + flt(d.revised_amount) - flt(d.current_amount), 0)
-		);
+		set_total(frm);
+	},
+	change(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "revised_amount", flt(row.current_amount) + flt(row.change));
+		set_total(frm);
 	},
 });
+
+function set_total(frm) {
+	frm.set_value(
+		"total_change",
+		(frm.doc.items || []).reduce((s, d) => s + flt(d.revised_amount) - flt(d.current_amount), 0)
+	);
+}
 
 function get_lines(frm) {
 	frappe
@@ -36,7 +46,7 @@ function get_lines(frm) {
 			lines.forEach((line) => Object.assign(frm.add_child("items"), line, { change: 0 }));
 			frm.refresh_field("items");
 			frappe.show_alert({
-				message: __("Change the Revised Amount of the lines to revise, or add new lines. Unchanged lines are dropped on save."),
+				message: __("Enter the Change (+/−) or the new Revised Amount of the lines to revise, or add new lines. Unchanged lines are dropped on save."),
 				indicator: "blue",
 			});
 		});
