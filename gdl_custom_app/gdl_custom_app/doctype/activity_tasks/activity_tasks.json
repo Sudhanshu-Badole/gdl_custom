@@ -1,0 +1,162 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-17 19:36:34.185995",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "task",
+  "status",
+  "column_break_4aw3",
+  "is_group",
+  "start_date",
+  "end_date",
+  "overall_contribution_to_project_section",
+  "work_quantity",
+  "column_break_ccvq",
+  "work_quantity_complete",
+  "sb_target_quantity",
+  "target_uom",
+  "column_break_oepk",
+  "target_quantity",
+  "column_break_o2o8",
+  "target_quantity_complete",
+  "section_break_mlmj",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "task",
+   "fieldtype": "Data",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Task"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Status",
+   "options": "Open\nWorking\nPending Review\nClosed\nCancelled"
+  },
+  {
+   "fieldname": "column_break_4aw3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Is Group"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "End Date"
+  },
+  {
+   "fieldname": "overall_contribution_to_project_section",
+   "fieldtype": "Section Break",
+   "label": "Overall Contribution To Project"
+  },
+  {
+   "fieldname": "work_quantity",
+   "fieldtype": "Float",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Work Quantity in Percentage"
+  },
+  {
+   "fieldname": "column_break_ccvq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "work_quantity_complete",
+   "fieldtype": "Float",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Work Quantity Complete"
+  },
+  {
+   "fieldname": "sb_target_quantity",
+   "fieldtype": "Section Break",
+   "label": "Target Quantity/Value"
+  },
+  {
+   "fieldname": "target_uom",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_oepk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_quantity",
+   "fieldtype": "Float",
+   "label": "Target"
+  },
+  {
+   "fieldname": "column_break_o2o8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_quantity_complete",
+   "fieldtype": "Float",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Achievement"
+  },
+  {
+   "fieldname": "section_break_mlmj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-28 00:44:28.499375",
+ "modified_by": "Administrator",
+ "module": "Gdl Custom App",
+ "name": "Activity Tasks",
+ "owner": "kn@gmail.com",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

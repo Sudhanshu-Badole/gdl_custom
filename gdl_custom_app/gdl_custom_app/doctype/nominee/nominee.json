@@ -1,0 +1,61 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-10-27 12:04:11.947012",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "nominee",
+  "cid",
+  "name1",
+  "relation",
+  "share"
+ ],
+ "fields": [
+  {
+   "fieldname": "nominee",
+   "fieldtype": "Select",
+   "label": "Nominee",
+   "options": "\nNominee GIS\nSeparation Beneficiaries"
+  },
+  {
+   "fieldname": "cid",
+   "fieldtype": "Data",
+   "label": "CID"
+  },
+  {
+   "fieldname": "name1",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "relation",
+   "fieldtype": "Select",
+   "label": "Relation",
+   "options": "\nSpouse\nFather\nMother\nSon\nDaughter\nSister\nBrother\nOthers"
+  },
+  {
+   "fieldname": "share",
+   "fieldtype": "Percent",
+   "label": "Share%"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-28 00:44:28.770606",
+ "modified_by": "Administrator",
+ "module": "Gdl Custom App",
+ "name": "Nominee",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

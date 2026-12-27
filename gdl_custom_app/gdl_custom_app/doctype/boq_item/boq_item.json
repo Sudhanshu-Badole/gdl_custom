@@ -1,0 +1,145 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-17 20:30:05.823034",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "boq_code",
+  "item",
+  "column_break_4dfz",
+  "is_group",
+  "uom",
+  "billing_section",
+  "provisional_quantity",
+  "column_break_4uzp",
+  "unit_price",
+  "column_break_lph6",
+  "amount",
+  "section_break_rsjj",
+  "claimed_quantity",
+  "column_break_u0sp",
+  "claimed_amount",
+  "section_break_6kxo",
+  "balance_quantity",
+  "column_break_irui",
+  "balance_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "boq_code",
+   "fieldtype": "Data",
+   "label": "BOQ Code"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Text",
+   "label": "Item(Description)"
+  },
+  {
+   "fieldname": "column_break_4dfz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group Item"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "billing_section",
+   "fieldtype": "Section Break",
+   "label": "BILLING"
+  },
+  {
+   "fieldname": "provisional_quantity",
+   "fieldtype": "Float",
+   "label": " Provisional Quantity",
+   "precision": "5"
+  },
+  {
+   "fieldname": "column_break_4uzp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Float",
+   "label": "Unit Price",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_lph6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Float",
+   "label": "Amount(Nu)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "section_break_rsjj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "claimed_quantity",
+   "fieldtype": "Float",
+   "label": "Claimed Quantity",
+   "precision": "5"
+  },
+  {
+   "fieldname": "column_break_u0sp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "claimed_amount",
+   "fieldtype": "Float",
+   "label": "Claimed Amount",
+   "precision": "2"
+  },
+  {
+   "fieldname": "section_break_6kxo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "balance_quantity",
+   "fieldtype": "Float",
+   "label": "Balance Quantity",
+   "precision": "5"
+  },
+  {
+   "fieldname": "column_break_irui",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "balance_amount",
+   "fieldtype": "Float",
+   "label": "Balance Amount",
+   "precision": "2"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-28 00:44:28.126096",
+ "modified_by": "Administrator",
+ "module": "Gdl Custom App",
+ "name": "BOQ Item",
+ "owner": "kn@gmail.com",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

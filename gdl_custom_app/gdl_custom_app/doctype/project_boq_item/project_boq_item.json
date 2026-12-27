@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-17 21:27:38.217617",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "boq_name",
+  "column_break_whk8",
+  "boq_date",
+  "section_break_0hz2",
+  "boq_amount",
+  "column_break_7gfs",
+  "paid_amount",
+  "column_break_nx7b",
+  "balance_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "boq_name",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "BOQ ID",
+   "options": "BOQ"
+  },
+  {
+   "fieldname": "column_break_whk8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "boq_date",
+   "fieldtype": "Date",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "BOQ Date"
+  },
+  {
+   "fieldname": "section_break_0hz2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "boq_amount",
+   "fieldtype": "Currency",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "BOQ Amount"
+  },
+  {
+   "fieldname": "column_break_7gfs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Paid Amount"
+  },
+  {
+   "fieldname": "column_break_nx7b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "balance_amount",
+   "fieldtype": "Currency",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Balance Amount"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-28 00:44:27.978112",
+ "modified_by": "Administrator",
+ "module": "Gdl Custom App",
+ "name": "Project BOQ Item",
+ "owner": "kn@gmail.com",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
