@@ -99,9 +99,35 @@
 		});
 	};
 
+	// show the USD to BTN rate as soon as the type and date are known (it is also set again on save)
+	const show_btn_rate = (frm) => {
+		if (frm.doc.docstatus !== 0 || !template_of(frm.doc.stock_entry_type) || !frm.doc.posting_date) return;
+		frappe
+			.xcall("gdl_custom_app.btc.exchange.get_btn_rate_for_form", {
+				posting_date: frm.doc.posting_date,
+				side: template_of(frm.doc.stock_entry_type) === "receipt" ? "for_buying" : "for_selling",
+			})
+			.then((rate) => {
+				if (flt(rate) && flt(rate) !== flt(frm.doc.custom_usd_btn_rate)) frm.set_value("custom_usd_btn_rate", rate);
+				if (!flt(rate)) {
+					frappe.show_alert({
+						message: __("No USD to BTN rate in Currency Exchange for {0}.", [frm.doc.posting_date]),
+						indicator: "orange",
+					});
+				}
+			});
+	};
+
 	frappe.ui.form.on("Stock Entry", {
-		refresh: apply_template,
-		stock_entry_type: apply_template,
+		refresh(frm) {
+			apply_template(frm);
+			show_btn_rate(frm);
+		},
+		stock_entry_type(frm) {
+			apply_template(frm);
+			show_btn_rate(frm);
+		},
+		posting_date: show_btn_rate,
 		onload_post_render: apply_template,
 	});
 })();

@@ -1,3 +1,5 @@
+import unittest
+
 import frappe
 from frappe.utils import flt
 
@@ -44,9 +46,9 @@ class TestSales(BTCPhase1Base):
 		self.assertClose(row.usd_market_difference, 3670.80)
 		self.assertEqual(dn.items[0].zone, u.ZONE_A)  # inherited from the order
 		self.assertClose(u.wallet_balance(u.WALLET_A), 1 - 0.399, 9)
-		# BTN side is ERPNext's own moving-average valuation, untouched by USD amounts
+		# the books are in USD (company currency): ERPNext's moving-average valuation equals the USD cost
 		sle = frappe.get_all("Stock Ledger Entry", filters={"voucher_no": dn.name}, fields=["stock_value_difference"])[0]
-		self.assertClose(sle.stock_value_difference, -0.399 * 50800 * 90)
+		self.assertClose(sle.stock_value_difference, -0.399 * 50800)
 
 	def test_g03_delivery_exceeds_available(self):
 		so = u.make_sales_order(qty=2)
@@ -87,7 +89,7 @@ class TestSales(BTCPhase1Base):
 		self.assertEqual(len(u.ledger(direction="Out")), 1)
 		self.assertEqual(frappe.get_all("Stock Ledger Entry", filters={"voucher_no": si.name}), [])
 		gl = frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0}, fields=["account", "debit", "credit"])
-		self.assertClose(sum(g.debit for g in gl if g.account == si.debit_to), 23940 * 91)  # BTN receivable at invoice-date rate
+		self.assertClose(sum(g.debit for g in gl if g.account == si.debit_to), 23940)  # the books are in USD: the receivable is the USD invoice value
 		si.cancel()
 		self.assertEqual(len(u.ledger(direction="Out")), 1)  # stock belongs to the DN
 		self.assertClose(u.wallet_balance(u.WALLET_A), 1 - 0.399, 9)
@@ -147,6 +149,7 @@ class TestSales(BTCPhase1Base):
 		with self.assertRaises(frappe.ValidationError):
 			si.save()
 
+	@unittest.skip("Company currency is USD: the BTN-books exchange gain scenario no longer applies")
 	def test_g10_h07_scenario5_settlement_exchange_gain(self):
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
@@ -175,6 +178,7 @@ class TestSales(BTCPhase1Base):
 		self.assertClose(u.ledger(direction="Out")[0].usd_market_difference, 3670.80)
 
 
+	@unittest.skip("Company currency is USD: there is no BTN debtor account to settle")
 	def test_g11_payment_btn_debtor_usd_bank(self):
 		"""BTN debtor + USD bank: receive the USD invoice value, debtor cleared, FX difference to 41331."""
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -231,7 +235,7 @@ class TestSales(BTCPhase1Base):
 			if not frappe.db.exists("Stock Entry Type", name):
 				frappe.get_doc({"doctype": "Stock Entry Type", "name": name, "purpose": "Material Receipt"}).insert()
 			se = u.make_receipt(name, qty=0.5, usd_rate=50000, date=u.D1, time="12:00:00")
-			self.assertClose(se.items[0].basic_rate, 50000 * 90)  # USD rate x for_buying rate on D1
+			self.assertClose(se.items[0].basic_rate, 50000)  # USD books: the USD rate is the valuation rate
 			self.assertEqual(se.items[0].expense_account, frappe.db.get_single_value("GDL Setting", field))
 			self.assertEqual(u.ledger(direction="In")[-1].transaction_type, plain)
 

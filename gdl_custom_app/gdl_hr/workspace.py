@@ -101,7 +101,7 @@ def tenure_workspace_module(ws):
 	Tenure tile through it; forcing another module hides the tile. A module that does not exist (an old local
 	copy) falls back to HR."""
 	for module in (frappe.db.get_value("Sidebar", "Tenure", "module") if frappe.db.exists("DocType", "Sidebar") else None, ws.module):
-		if module and frappe.db.exists("Module Def", module):
+		if module and module in frappe.local.module_app:  # a module some installed app ships
 			return module
 	return "HR"
 
@@ -198,7 +198,7 @@ def add_site_layer_items(module, rows, drop=()):
 	this app added earlier and no longer wants."""
 	if not frappe.db.exists("DocType", "Custom Sidebar"):
 		return False  # older Frappe: the Workspace Sidebar did the work
-	if not module or not frappe.db.exists("Module Def", module):
+	if not module or module not in frappe.local.module_app:
 		return False
 	name = frappe.db.get_value("Custom Sidebar", {"module": module, "user": ["in", ["", None]]})
 	doc = frappe.get_doc("Custom Sidebar", name) if name else frappe.new_doc("Custom Sidebar")

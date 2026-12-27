@@ -49,3 +49,4 @@ gdl_custom_app.patches.v1_0.remove_nomination_notifications
 gdl_custom_app.patches.v1_0.my_separation_site_sidebar
 gdl_custom_app.patches.v1_0.exit_interview_survey_only
 gdl_custom_app.patches.v1_0.exit_interview_final_decision
+gdl_custom_app.patches.v1_0.btc_btn_rate_backfill

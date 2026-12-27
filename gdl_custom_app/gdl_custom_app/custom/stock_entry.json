@@ -47,7 +47,7 @@
    "no_copy": 1,
    "precision": "9",
    "print_hide": 1,
-   "description": "Rate from Currency Exchange used for BTC receipts on this posting date (audit copy)."
+   "description": "USD to BTN rate from Currency Exchange on this posting date. Used only for the BTN value; the books are in USD."
   }
  ],
  "custom_perms": [],

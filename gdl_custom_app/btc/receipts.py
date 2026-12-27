@@ -12,7 +12,7 @@ from frappe import _
 from frappe.utils import flt
 
 from gdl_custom_app.btc import usd_valuation
-from gdl_custom_app.btc.exchange import get_usd_rate
+from gdl_custom_app.btc.exchange import get_btn_rate, get_usd_rate
 
 # Stock Entry Type name -> GDL Setting field holding its income account.
 RECEIPT_TYPES = {
@@ -57,8 +57,8 @@ def prepare_stock_entry(doc, method=None):
 	if doc.purpose != "Material Receipt":
 		frappe.throw(_("Stock Entry Type {0} must have the purpose Material Receipt.").format(doc.stock_entry_type))
 
-	rate = get_usd_rate(doc.posting_date, "for_buying", doc.company)
-	doc.custom_usd_btn_rate = rate
+	rate = get_usd_rate(doc.posting_date, "for_buying", doc.company)  # USD -> company currency (1 in USD books)
+	doc.custom_usd_btn_rate = get_btn_rate(doc.posting_date, "for_buying")  # USD -> BTN, for the BTN value
 
 	account = get_revenue_account(doc.stock_entry_type, settings)
 	if not account:
@@ -300,8 +300,8 @@ def post_usd_ledger(doc, method=None):
 			sign = 1 if row.t_warehouse else -1
 			qty = sign * flt(row.transfer_qty or row.qty)
 			usd_rate = flt(row.get("custom_usd_rate"))
-			btn_rate = flt(doc.get("custom_usd_btn_rate")) or get_usd_rate(
-				doc.posting_date, "for_buying" if sign > 0 else None, doc.company
+			btn_rate = flt(doc.get("custom_usd_btn_rate")) or get_btn_rate(
+				doc.posting_date, "for_buying" if sign > 0 else "for_selling"
 			)
 			zone, wallet, warehouse = (
 				(row.to_zone, row.to_wallet, row.t_warehouse) if sign > 0 else (row.zone, row.wallet, row.s_warehouse)
@@ -313,7 +313,7 @@ def post_usd_ledger(doc, method=None):
 			qty = -flt(row.stock_qty) if is_sale else flt(row.stock_qty)
 			price = flt(row.get("net_rate") or row.rate)
 			usd_rate = 0 if is_sale else price
-			btn_rate = flt(doc.conversion_rate)
+			btn_rate = get_btn_rate(doc.posting_date, "for_selling" if is_sale else "for_buying")
 			zone, wallet, warehouse = row.zone, row.wallet, row.warehouse
 			transaction_type = "Sale" if is_sale else "Purchase"
 			market_rate = price if is_sale else 0  # selling price -> proceeds, so gain = proceeds - cost

@@ -15,7 +15,7 @@ from frappe import _
 from frappe.utils import flt
 
 from gdl_custom_app.btc.entry_types import ISSUE_TYPES
-from gdl_custom_app.btc.exchange import get_usd_rate
+from gdl_custom_app.btc.exchange import get_btn_rate
 from gdl_custom_app.utils.btc import resolve_cost_center
 
 
@@ -60,7 +60,7 @@ def create_fee_issue(doc, method=None):
 			"set_posting_time": 1,
 			"custom_fee_charge_for": doc.name,
 			# frozen here so the fee's market value never changes on repost
-			"custom_usd_btn_rate": get_usd_rate(doc.posting_date, "for_selling", doc.company),
+			"custom_usd_btn_rate": get_btn_rate(doc.posting_date, "for_selling"),
 			"business_line": doc.get("business_line"),
 			"remarks": _("Transfer fee for {0}").format(doc.name),
 		}

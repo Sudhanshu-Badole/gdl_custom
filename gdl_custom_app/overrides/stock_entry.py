@@ -16,6 +16,7 @@ from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
 from frappe import _
 from frappe.utils import flt
 
+from gdl_custom_app.btc.exchange import get_usd_rate
 from gdl_custom_app.utils.cost_center_transfer import get_cost_center_gl_entries
 
 
@@ -30,7 +31,7 @@ class CustomStockEntry(StockEntry):
 	def get_fee_gain_loss_gl_entries(self):
 		settings = frappe.get_cached_doc("GDL Setting")
 		gain_loss_account = settings.disposal_gain_loss_account
-		fx_rate = flt(self.get("custom_usd_btn_rate"))
+		fx_rate = get_usd_rate(self.posting_date, "for_selling", self.company)  # USD -> company currency
 		if not gain_loss_account or not fx_rate:
 			return []
 
