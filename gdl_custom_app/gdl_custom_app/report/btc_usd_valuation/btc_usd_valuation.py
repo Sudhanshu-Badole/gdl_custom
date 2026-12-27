@@ -55,9 +55,9 @@ def execute(filters=None):
 		{"fieldname": "usd_incoming_value", "label": _("USD In"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "usd_outgoing_value", "label": _("USD Out"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "balance_qty", "label": _("Closing Qty"), "fieldtype": "Float", "precision": 8, "width": 120},
-		{"fieldname": "balance_value", "label": _("Closing USD Value"), "fieldtype": "Float", "precision": 2, "width": 120},
+		{"fieldname": "balance_value", "label": _("USD Valuation (Closing)"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "avg_rate", "label": _("USD Avg Rate"), "fieldtype": "Float", "precision": 2, "width": 120},
-		{"fieldname": "btn_valuation_rate", "label": _("BTN Valuation Rate (Stock Ledger)"), "fieldtype": "Float", "precision": 2, "width": 140},
+		{"fieldname": "btn_valuation_rate", "label": _("USD Valuation Rate (Stock Ledger)"), "fieldtype": "Float", "precision": 2, "width": 140},
 		{"fieldname": "btn_exchange_rate", "label": _("USD to BTN Rate"), "fieldtype": "Float", "precision": 2, "width": 120},
 		{"fieldname": "btn_value", "label": _("BTN Equivalent"), "fieldtype": "Float", "precision": 2, "width": 120},
 	]
