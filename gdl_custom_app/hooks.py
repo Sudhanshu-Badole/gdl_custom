@@ -510,7 +510,18 @@ override_doctype_class = {
 # fields on every stock doctype); the other fields are plain Custom Fields.
 fixtures = [
 	{"dt": "Inventory Dimension", "filters": [["name", "in", ["Zone", "Wallet"]]]},
-	{"dt": "Print Format", "filters": [["standard", "=", "No"]]},
-	{"dt": "Custom Field"},
-	{"dt": "Property Setter"},
+	{
+		"dt": "Custom Field",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Warehouse-custom_cost_center",
+					"Asset Category-custom_category_code",
+				],
+			]
+		],
+	},
+	{"dt": "Property Setter", "filters": [["doc_type", "=", "Asset Category"]]},
 ]
