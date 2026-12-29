@@ -51,6 +51,7 @@ doctype_js = {
 	"Asset Movement": "public/js/gdl_asset_movement.js",
 	"Project": "public/js/gdl_project.js",
 	"Task": "public/js/gdl_project.js",
+	"Employee": "public/js/gdl_employee.js",
 	"Exit Interview": "public/js/gdl_exit_interview.js",
 	"Employee Separation": "public/js/gdl_employee_separation.js",
 	"Full and Final Statement": "public/js/gdl_full_and_final.js",
@@ -426,7 +427,13 @@ doc_events = {
 		],
 		"before_submit": "gdl_custom_app.gdl_hr.separation.require_all_cleared",
 	},
-	"Employee": {"validate": "gdl_custom_app.gdl_hr.promotion.validate"},
+	"Employee": {
+		"before_naming": "gdl_custom_app.gdl_hr.employee_naming.set_employee_number",
+		"validate": [
+			"gdl_custom_app.gdl_hr.employee_naming.validate_employee_number",
+			"gdl_custom_app.gdl_hr.promotion.validate",
+		],
+	},
 	"Employee Promotion": {"on_submit": "gdl_custom_app.gdl_hr.promotion.on_promotion_submit"},
 	"Exit Interview": {
 		"validate": "gdl_custom_app.gdl_hr.exit_interview.validate_exit_interview",
