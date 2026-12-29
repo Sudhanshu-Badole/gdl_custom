@@ -1,0 +1,120 @@
+/* GIDL login page. Styling only: Frappe's template and login logic are untouched. */
+body[data-path="login"] {
+	--gdl-green: #00421f;
+	--gdl-green-hover: #065a2e;
+	--gdl-purple: #3f0e97;
+	--gdl-bg: #fbfbfc;
+	background-color: var(--gdl-bg);
+}
+
+body[data-path="login"] .page-content-wrapper {
+	padding-top: 32px;
+}
+
+body[data-path="login"] .page-card {
+	max-width: 428px;
+	background-color: var(--gdl-bg);
+	border: none;
+	box-shadow: none;
+}
+
+/* Logo, heading, subtitle */
+body[data-path="login"] .page-card-head {
+	align-items: center;
+	text-align: center !important; /* overrides Frappe's .text-left utility */
+	gap: 24px;
+}
+
+body[data-path="login"] .page-card-head img.app-logo {
+	content: url("/files/gidl-logo.png");
+	width: 210px;
+	height: auto;
+	max-height: none;
+}
+
+body[data-path="login"] .page-card-head h4 {
+	font-size: 28px;
+	line-height: 1.25;
+	font-weight: 700;
+	color: #0f1720;
+}
+
+body[data-path="login"] .page-card-head .page-card-subtitle {
+	font-size: 16px;
+	color: #48484d;
+}
+
+/* Fields */
+body[data-path="login"] .page-card-body label {
+	font-size: 14px;
+	font-weight: 500;
+	color: #38383d !important;
+}
+
+body[data-path="login"] .page-card .page-card-body input.form-control {
+	height: 40px;
+	padding-left: 12px;
+	font-size: 15px;
+	border-radius: 8px;
+	background-color: var(--gdl-bg);
+}
+
+body[data-path="login"] .page-card .page-card-body .password-field input.form-control {
+	padding-right: 44px;
+}
+
+body[data-path="login"] .page-card .page-card-body input.form-control:focus {
+	border-color: var(--gdl-green);
+	box-shadow: 0 0 0 2px rgba(0, 66, 31, 0.15);
+}
+
+body[data-path="login"] .page-card .page-card-body .password-field .toggle-password {
+	right: 12px;
+	width: 18px;
+	height: 18px;
+}
+
+body[data-path="login"] .page-card-body a[href="#forgot"] {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--gdl-purple) !important;
+}
+
+/* Buttons */
+body[data-path="login"] .page-card-actions .es-button {
+	height: 40px;
+	font-size: 16px;
+	font-weight: 600;
+	border-radius: 8px;
+}
+
+body[data-path="login"] .page-card-actions .es-button[data-variant="solid"] {
+	background-color: var(--gdl-green);
+	border-color: var(--gdl-green);
+	color: #fff;
+}
+
+body[data-path="login"] .page-card-actions .es-button[data-variant="solid"]:hover:not(:disabled) {
+	background-color: var(--gdl-green-hover);
+}
+
+body[data-path="login"] .page-card-actions .es-button.btn-login-option {
+	background-color: transparent;
+	border: 1.5px solid var(--gdl-green);
+	color: var(--gdl-green);
+}
+
+body[data-path="login"] .page-card-actions .es-button.btn-login-option:hover {
+	background-color: rgba(0, 66, 31, 0.06);
+}
+
+body[data-path="login"] .sign-up-message a {
+	color: var(--gdl-purple) !important;
+}
+
+body[data-path="login"] .gdl-login-footer {
+	text-align: center;
+	font-size: 13px;
+	color: #48484d;
+	margin-top: 12px;
+}

@@ -11,6 +11,10 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
+# Login page branding (scoped to /login inside the files)
+web_include_css = "/assets/gdl_custom_app/css/gdl_login.css?v=2"
+web_include_js = "/assets/gdl_custom_app/js/gdl_login.js"
+
 add_to_apps_screen = [
 	{
 		"name": "gdl_custom_app",
